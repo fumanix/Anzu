@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- The separate upstream baseline pins the 9.x SDK and references this library. -->
+    <TargetFramework Condition="'$(NETCoreSdkVersion)' != '' and $([MSBuild]::VersionLessThan('$(NETCoreSdkVersion)', '10.0.100'))">net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Redbrim.Core</RootNamespace>
+    <AssemblyName>Anzu.Core</AssemblyName>
+    <Product>Anzu</Product>
+    <Company>Anzu</Company>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Redbrim.Core/Anzu.Core.csproj" />
+    <Project Path="src/Redbrim.App/Anzu.csproj" />
+    <Project Path="src/Anzu.Plugins.SystemTools/Anzu.Plugins.SystemTools.csproj" />
+    <Project Path="src/Anzu.Plugins.Translation/Anzu.Plugins.Translation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Redbrim.Core.Tests/Redbrim.Core.Tests.csproj" />
+    <Project Path="tests/Redbrim.UI.Tests/Redbrim.UI.Tests.csproj" />
+  </Folder>
+</Solution>

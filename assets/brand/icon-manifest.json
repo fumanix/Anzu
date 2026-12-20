@@ -1,0 +1,270 @@
+{
+  "generator": "eng/build-ico.mjs",
+  "renderer": "chrome.exe",
+  "sources": {
+    "iconSvg": {
+      "path": "assets/brand/redbrim-icon.svg",
+      "sha256": "f2f2fb3026bbd928f758ada4406ea6ea108a7d5f6a8ecc65c0412ede3e460217"
+    },
+    "traySvg": {
+      "path": "assets/brand/redbrim-tray.svg",
+      "sha256": "af699601484b1e92ec4c4f64b8f462ea527bb9078ba2aab86e4c63d2107fdb53"
+    }
+  },
+  "outputs": {
+    "mainIco": {
+      "path": "assets/brand/Redbrim.ico",
+      "sha256": "74de1bf1c12fa27a3c3a399f4090210b177c7a476ff295f66e1044c03137fe56",
+      "bytes": 82438,
+      "frames": [
+        {
+          "size": 16,
+          "source": "tray",
+          "encoding": "dib32",
+          "bytes": 1128,
+          "offset": 166
+        },
+        {
+          "size": 20,
+          "source": "tray",
+          "encoding": "dib32",
+          "bytes": 1720,
+          "offset": 1294
+        },
+        {
+          "size": 24,
+          "source": "tray",
+          "encoding": "dib32",
+          "bytes": 2440,
+          "offset": 3014
+        },
+        {
+          "size": 32,
+          "source": "tray",
+          "encoding": "dib32",
+          "bytes": 4264,
+          "offset": 5454
+        },
+        {
+          "size": 40,
+          "source": "icon",
+          "encoding": "png",
+          "bytes": 2498,
+          "offset": 9718
+        },
+        {
+          "size": 48,
+          "source": "icon",
+          "encoding": "png",
+          "bytes": 3296,
+          "offset": 12216
+        },
+        {
+          "size": 64,
+          "source": "icon",
+          "encoding": "png",
+          "bytes": 5062,
+          "offset": 15512
+        },
+        {
+          "size": 96,
+          "source": "icon",
+          "encoding": "png",
+          "bytes": 9083,
+          "offset": 20574
+        },
+        {
+          "size": 128,
+          "source": "icon",
+          "encoding": "png",
+          "bytes": 13856,
+          "offset": 29657
+        },
+        {
+          "size": 256,
+          "source": "icon",
+          "encoding": "png",
+          "bytes": 38925,
+          "offset": 43513
+        }
+      ]
+    },
+    "trayIco": {
+      "path": "assets/brand/RedbrimTray.ico",
+      "sha256": "f0f520bbce9df1928633adc9eaebea995f8b0342bb019748cdcddd354e682e86",
+      "bytes": 9622,
+      "frames": [
+        {
+          "size": 16,
+          "source": "tray",
+          "encoding": "dib32",
+          "bytes": 1128,
+          "offset": 70
+        },
+        {
+          "size": 20,
+          "source": "tray",
+          "encoding": "dib32",
+          "bytes": 1720,
+          "offset": 1198
+        },
+        {
+          "size": 24,
+          "source": "tray",
+          "encoding": "dib32",
+          "bytes": 2440,
+          "offset": 2918
+        },
+        {
+          "size": 32,
+          "source": "tray",
+          "encoding": "dib32",
+          "bytes": 4264,
+          "offset": 5358
+        }
+      ]
+    }
+  },
+  "pngs": [
+    {
+      "size": 16,
+      "path": "assets/brand/png/redbrim-16.png",
+      "source": "tray",
+      "bytes": 606,
+      "sha256": "20443576529b210ad4828353705d64ddf54d8114ca7302b92e8abb06b9e81918",
+      "transparentRatio": 0.4297,
+      "bounds": {
+        "minX": 0,
+        "minY": 1,
+        "maxX": 15,
+        "maxY": 13
+      }
+    },
+    {
+      "size": 20,
+      "path": "assets/brand/png/redbrim-20.png",
+      "source": "tray",
+      "bytes": 815,
+      "sha256": "2eea01ed97abb18cbb934095035b7db47028a298940923fcc1478f81c5c53321",
+      "transparentRatio": 0.445,
+      "bounds": {
+        "minX": 0,
+        "minY": 2,
+        "maxX": 19,
+        "maxY": 17
+      }
+    },
+    {
+      "size": 24,
+      "path": "assets/brand/png/redbrim-24.png",
+      "source": "tray",
+      "bytes": 981,
+      "sha256": "7cfe0eb359074af8f3c7f725f8cab851496213a6642302448f4cd640c36346ee",
+      "transparentRatio": 0.4653,
+      "bounds": {
+        "minX": 0,
+        "minY": 2,
+        "maxX": 23,
+        "maxY": 20
+      }
+    },
+    {
+      "size": 32,
+      "path": "assets/brand/png/redbrim-32.png",
+      "source": "tray",
+      "bytes": 1386,
+      "sha256": "50837ec3ef63f6477ad05a9b6190ce250297ff0047bc0f3fd371e87fc1b1f858",
+      "transparentRatio": 0.4814,
+      "bounds": {
+        "minX": 0,
+        "minY": 3,
+        "maxX": 30,
+        "maxY": 27
+      }
+    },
+    {
+      "size": 40,
+      "path": "assets/brand/png/redbrim-40.png",
+      "source": "icon",
+      "bytes": 2498,
+      "sha256": "055724779f8f053db9bcbe2663d33c97269882958a36abe438cd042bc1abaa57",
+      "transparentRatio": 0.5044,
+      "bounds": {
+        "minX": 1,
+        "minY": 5,
+        "maxX": 38,
+        "maxY": 34
+      }
+    },
+    {
+      "size": 48,
+      "path": "assets/brand/png/redbrim-48.png",
+      "source": "icon",
+      "bytes": 3296,
+      "sha256": "d58e9e07417a7ffc396ec0695a000e8f2831269984be4c0b3cd3113431a99cf6",
+      "transparentRatio": 0.5069,
+      "bounds": {
+        "minX": 1,
+        "minY": 6,
+        "maxX": 46,
+        "maxY": 41
+      }
+    },
+    {
+      "size": 64,
+      "path": "assets/brand/png/redbrim-64.png",
+      "source": "icon",
+      "bytes": 5062,
+      "sha256": "6a8b6b0d6a45cb04f6e7a8fc913c315af0c042d90d44666185eb6e29d476a48b",
+      "transparentRatio": 0.5173,
+      "bounds": {
+        "minX": 1,
+        "minY": 8,
+        "maxX": 61,
+        "maxY": 55
+      }
+    },
+    {
+      "size": 96,
+      "path": "assets/brand/png/redbrim-96.png",
+      "source": "icon",
+      "bytes": 9083,
+      "sha256": "330658a28555a322089d781206d92b146c234988a40c567d8847b7adb56c288e",
+      "transparentRatio": 0.5242,
+      "bounds": {
+        "minX": 2,
+        "minY": 12,
+        "maxX": 93,
+        "maxY": 83
+      }
+    },
+    {
+      "size": 128,
+      "path": "assets/brand/png/redbrim-128.png",
+      "source": "icon",
+      "bytes": 13856,
+      "sha256": "4f776c3203c036f7efd7fe8506047725ac75b53e4374d93e659db4a4f4615a2c",
+      "transparentRatio": 0.5269,
+      "bounds": {
+        "minX": 3,
+        "minY": 17,
+        "maxX": 124,
+        "maxY": 111
+      }
+    },
+    {
+      "size": 256,
+      "path": "assets/brand/png/redbrim-256.png",
+      "source": "icon",
+      "bytes": 38925,
+      "sha256": "3659814fff3167a6315881fcaaf03ccc14b55e5a8957a2f62398f267ca198f82",
+      "transparentRatio": 0.5322,
+      "bounds": {
+        "minX": 7,
+        "minY": 34,
+        "maxX": 248,
+        "maxY": 223
+      }
+    }
+  ]
+}

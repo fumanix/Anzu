@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <radialGradient id="s1t-red" cx=".34" cy=".22" r=".82">
+      <stop stop-color="#FF6546"/>
+      <stop offset=".52" stop-color="#F92934"/>
+      <stop offset="1" stop-color="#B30828"/>
+    </radialGradient>
+    <linearGradient id="s1t-ruby" x1=".55" y1=".22" x2=".47" y2=".98">
+      <stop stop-color="#AF0926"/>
+      <stop offset=".63" stop-color="#FF4D41"/>
+      <stop offset="1" stop-color="#E40D2C"/>
+    </linearGradient>
+    <linearGradient id="s1t-ice">
+      <stop stop-color="#440C62"/>
+      <stop offset=".4" stop-color="#632B8D"/>
+      <stop offset="1" stop-color="#3C0458"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#s1t-ruby)" d="M1 14.8C1.3 12.5 4.5 11.6 9 11.8C19 12.2 31.9 15.6 30.9 22.6C30.3 26.4 27 28 22 28C13 28 0.1 21.7 1 14.8Z"/>
+  <path fill="url(#s1t-red)" d="M7.4 12C8.9 8.5 9.6 3.7 12.3 3.7C13.7 3.7 14.1 4.9 15.5 4.9C16.9 4.9 17.4 3.9 18.8 3.9C24.7 3.9 24.1 10.3 25.2 14.4C27 21 4.7 18.3 7.4 12Z"/>
+  <path fill="url(#s1t-ice)" d="M7.6 11.5C6.8 13.4 6.6 14.8 8.7 16.3C15.3 21.1 27.8 22.3 25.1 14C23.7 18.6 10.6 15.5 7.6 11.5Z"/>
+</svg>

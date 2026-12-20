@@ -1,0 +1,104 @@
+<p align="center">
+  <img src="assets/brand/png/redbrim-128.png" width="88" alt="Anzu 红帽图标">
+</p>
+
+<h1 align="center">Anzu</h1>
+
+<p align="center"><strong>Windows 键盘启动器</strong><br>
+按下 <kbd>Alt</kbd> + <kbd>Space</kbd>，用一个搜索框打开应用、查找文件、计算和翻译。</p>
+
+<p align="center">
+  <a href="https://github.com/fumanix/Anzu/releases/download/v1.0.0-preview.8/Anzu-Setup-1.0.0-preview.8-x64-dev.exe"><strong>下载 Windows x64 预览版 · 2.51 MiB</strong></a>
+  · <a href="https://github.com/fumanix/Anzu/releases">所有版本</a>
+  · <a href="docs/anzu-plugins.md">插件指南</a>
+  · <a href="packaging/README.md">安装与打包</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/calculator.png">
+    <img src="docs/images/calculator-light.png" alt="在 Anzu 中直接计算，按回车复制结果" width="620">
+  </picture>
+</p>
+
+**想打开微信，记得拼音首字母就够了。** 输入 `wx`，选中微信，按 Enter 启动。找文件时输入文件名，看路径区分同名文档。想打开所在文件夹，按 Ctrl + Enter 即可。
+
+Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机文件，也可以接入已运行的 Everything。无需安装 Listary。
+
+## 第一次使用
+
+1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v1.0.0-preview.8) 下载以 `-x64-dev.exe` 结尾的安装包。当前版本为 **1.0.0-preview.8**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v1.0.0-preview.8/Anzu-Setup-1.0.0-preview.8-x64-dev.exe.sha256)，无需导入证书。
+2. 运行向导并授权安装。默认目录为 `C:\Program Files\Anzu`，首次安装可以更改。2.51 MiB 的安装包不含运行时。缺少 x64 .NET 10 桌面运行时时，向导会提示从微软获取。
+3. 从开始菜单启动 Anzu，按 **Alt + Space** 唤起。若与其他启动器冲突，从托盘打开偏好设置，在“常规”里重新录制热键。
+
+## 在搜索框里试一试
+
+| 想做什么 | 输入 | 接下来 |
+| --- | --- | --- |
+| 打开应用 | `微信`、`weixin` 或 `wx` | 用中文、拼音或首字母搜索已安装的应用 |
+| 查找文件 | `会议纪要` | 根据路径选文件，按 Ctrl + Enter 定位 |
+| 浏览目录 | `/`、`~` 或 `D:\` | 查看磁盘、个人文件夹或指定目录，进入后继续输入筛选 |
+| 随手计算 | `0.1+0.2` 或 `=24*365` | 按 Enter 复制计算结果 |
+| 翻译文字 | `fy hello` 或 `fy ja 你好` | 配置服务后按 Enter 翻译，再按 Enter 复制 |
+| 关闭应用 | `kill 微信` | 按 Ctrl + K 核对进程，再按需请求关闭主窗口 |
+| 查端口占用 | `port 8080` | 查看本机 TCP 监听和 UDP 占用，按 Enter 复制 PID |
+
+应用和进程优先显示图标与快捷方式名称。文件和文件夹在名称下显示路径。常规搜索默认隐藏 EXE、安装包和快捷方式文件，需要时可以输入 `.exe`、`.msi` 等扩展名或直接浏览目录。
+
+### 常用快捷键
+
+| 按键 | 作用 |
+| --- | --- |
+| **↑ / ↓**、**Enter** | 选择并执行当前结果 |
+| **Alt + 1 … 6** | 执行当前可见的第 1 至 6 项 |
+| **Ctrl + K** | 查看所选结果的操作，例如打开文件位置、复制路径或设为首选 |
+| **Ctrl + Enter**、**Shift + Enter** | 定位文件或复制路径。在进程列表中 Shift + Enter 复制 PID |
+| **Esc** | 清空输入、返回上一级或收起搜索框 |
+| **Ctrl + ,**、**F1** | 打开偏好设置、查看快捷键帮助 |
+
+## 按需开启插件
+
+在“偏好设置 → 插件扩展”中分别开关翻译、进程管理和端口查询。输入**关键词和空格**才进入插件，单独输入 `fy` 仍按普通关键词搜索。
+
+<details>
+<summary>查看插件设置界面</summary>
+
+![三个独立的命令开关与翻译设置](docs/images/plugins.png)
+
+</details>
+
+- **快速翻译** 默认手动发送。内嵌翻译需自行配置 Azure Translator 密钥，密钥由 Windows 按用户加密。没有密钥时，可通过 Ctrl + K 选择网页翻译并确认。原文会发给相应服务，网页翻译的地址可能留在浏览器历史里。
+- **进程管理** 按可执行文件路径分组。遇到同名应用时，按 Ctrl + K 核对 PID 和路径，或用 `kill 1234` 精确选择。默认请求正常关闭，强制结束需要确认，未保存的内容可能丢失。
+- **端口查询** 仅读取本机端口信息。关闭进程管理后，端口查询保留只读和复制功能。
+
+## 更新与个人数据
+
+当前预览版通过 [Releases](https://github.com/fumanix/Anzu/releases) **手动覆盖升级**。从托盘退出 Anzu，运行新版安装包，沿用原目录，无需先卸载。应用尚未内置在线更新。
+
+设置、使用频次和首选项保存在 `%LOCALAPPDATA%\Anzu`。卸载会保留个人配置。如需清除记录或翻译密钥，请在卸载前分别使用“常规 → 清理记录”和“插件扩展 → 翻译设置 → 移除密钥”。
+
+## 从源码构建
+
+在 Windows x64 上安装 .NET 10 SDK，在仓库根目录运行以下 PowerShell 命令。
+
+```powershell
+dotnet restore Anzu.slnx -m:1
+dotnet build Anzu.slnx -c Release --no-restore -m:1
+dotnet test tests/Redbrim.Core.Tests -c Release --no-build
+.\Start-Anzu.cmd
+```
+
+应用使用 C# 和 WPF。部分源码目录保留早期项目名 Redbrim。六个项目及必要的上游文件已包含在仓库中，无需克隆完整的上游项目。
+
+| 位置 | 内容 |
+| --- | --- |
+| [桌面应用](src/Redbrim.App) | 搜索框、结果列表、热键、应用目录和文件搜索 |
+| [核心库](src/Redbrim.Core) | 查询状态、计算器、插件注册和动作约束 |
+| [翻译插件](src/Anzu.Plugins.Translation) · [本机工具](src/Anzu.Plugins.SystemTools) | 翻译服务、进程管理和端口查询 |
+| [测试](tests) · [打包脚本](packaging) | 核心测试、WPF 界面检查、安装器和开发签名 |
+
+随应用发布的插件按需创建，在宿主进程内运行。当前不加载用户目录中的任意 DLL。扩展方式见[插件开发说明](docs/anzu-plugins.md)。
+
+## 致谢与第三方声明
+
+Anzu 使用了 [Flow Launcher 与 Wox 的 MIT 许可代码](vendor/Flow.Launcher/LICENSE)，包括改造后的单实例逻辑。具体来源见[版本记录](vendor/Flow.Launcher/source.json)。拼音数据来自 ToolGood.Words.Pinyin，Windows Search 接口使用 tlbimp-Microsoft.Search.Interop。详见[第三方声明](notices/THIRD-PARTY.md)及[许可文件](notices/licenses)。

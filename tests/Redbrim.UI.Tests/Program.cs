@@ -1,0 +1,273 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Redbrim.App;
+using Redbrim.App.Sources;
+
+internal static partial class Program
+{
+    private static readonly string Output=Path.Combine(AppContext.BaseDirectory,"snapshots");
+    private static void Check(bool ok,string test)
+    {
+        if (!ok) throw new Exception("FAILED "+test);
+        Console.WriteLine("PASS "+test);
+    }
+    private static void Save(FrameworkElement element,string name)
+    {
+        element.UpdateLayout();
+        var bitmap=new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth),(int)Math.Ceiling(element.ActualHeight),96,96,PixelFormats.Pbgra32);
+        bitmap.Render(element);
+        var encoder=new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        Directory.CreateDirectory(Output);
+        using var stream=File.Create(Path.Combine(Output,name+".png"));
+        encoder.Save(stream);
+    }
+    private static async Task WaitForAsync(Func<bool> condition)
+    {
+        for (int i=0;i<120 && !condition();i++) await Task.Delay(25);
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+    }
+    [STAThread]
+    private static int Main()
+    {
+        if (Environment.GetCommandLineArgs().Contains("--owned-test-window")) return OwnedTestWindow();
+        var host=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
+        var result=1;
+        host.Startup+=async (_,_) =>
+        {
+            try
+            {
+                if (Environment.GetCommandLineArgs().Contains("--missing-plugins")) await VerifyMissingPlugins();
+                else await VerifyAsync();
+                result=0;
+            }
+            catch (Exception ex) { Console.Error.WriteLine(ex); }
+            finally { host.Shutdown(); }
+        };
+        host.Run();
+        return result;
+    }
+    private static async Task VerifyAsync()
+    {
+        LocalStore.Root=Directory.CreateTempSubdirectory("Anzu.UI.Tests-").FullName;
+        var state=Path.Combine(LocalStore.Root,"state","Usage.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(state)!);
+        File.WriteAllText(state,"""{"Launches":null,"Favorites":{"x":null}}""");
+        var a=LocalStore.Load<Usage>();
+        Check(a.Launches.Count==0 && a.Favorites.Count==0,"normalize null history");
+        a.Launches["old"]=1;
+        Check(LocalStore.Save(a),"save history");
+        var stale=LocalStore.Load<Usage>();
+        Check(LocalStore.ClearHistory(out var empty) && !LocalStore.Save(stale) &&
+            LocalStore.Load<Usage>().Launches.Count==0 && LocalStore.Save(empty),"old session cannot restore cleared history");
+        using (var guard=File.Open(state+".lock",FileMode.Open,FileAccess.ReadWrite,FileShare.None))
+            Check(!LocalStore.Save(empty) && !Directory.EnumerateFiles(LocalStore.Root,"*.tmp",SearchOption.AllDirectories).Any(),"locked history fails cleanly");
+        var settings=Path.Combine(LocalStore.Root,"settings","Options.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(settings)!);
+        File.WriteAllText(settings,"""{"Hotkey":null,"Theme":null,"Accent":null}""");
+        Check(LocalStore.Load<Options>() is { Hotkey:"", Theme:"Dark", Accent:"Blue" },"normalize null preferences");
+        File.Delete(settings);
+        Check(FileSources.DirectPath(typeof(Program).Assembly.Location) &&
+            !FileSources.DirectPath(@"\\server\share\x.txt") && !FileSources.DirectPath(@"C:\foo:bar.txt") &&
+            !FileSources.DirectPath(@"C:\x\..\file.txt"),"enforce local direct paths");
+        Check(new Options() is { WindowsSearch:true, Everything:false, Apps:true, Directory:true, Calculator:true },
+            "default providers require neither Everything nor Listary");
+        var aliases=ProgramSource.Keys("微信","音乐","银行","重庆");
+        Check(new[]{"WEIXIN","WX","YINYUE","YY","YINHANG","CHONGQING"}.All(aliases.Contains),"full pinyin, initials, alternate readings");
+        var options=new Options { Hotkey="",WindowsSearch=false };
+        options.ApplyTheme();
+        using var window=new LauncherWindow(options,integrateDesktop:false);
+        Check(window.Title=="Anzu" && window.Icon!=null && window.Hat.Source!=null &&
+            typeof(Options).Assembly.GetName().Name=="Anzu", "Anzu launcher identity and icons");
+        window.Start(true);
+        window.Wake();
+        window.UpdateLayout();
+        await Task.Delay(120);
+        var text=window.Query;
+        var rows=window.Rows;
+        void KeyDown(Key key,bool up=false)
+        {
+            var input=new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(text),Environment.TickCount,key)
+                { RoutedEvent=up ? Keyboard.PreviewKeyUpEvent : Keyboard.PreviewKeyDownEvent };
+            text.RaiseEvent(input);
+        }
+        Console.WriteLine($"Panel {window.PanelBody.ActualWidth} x {window.PanelBody.ActualHeight}");
+        Check(window.PanelBody.ActualWidth==640 && window.PanelBody.ActualHeight==66 && rows.Items.Count==0,"empty 640 x 66");
+        Save(window,"empty");
+        text.Text="0.1+0.2";
+        await Task.Delay(155);
+        Check(rows.SelectedItem is Row { Title:"0.3" },"decimal");
+        var first=(ListBoxItem)rows.ItemContainerGenerator.ContainerFromIndex(0);
+        Console.WriteLine($"First row {first.TranslatePoint(new Point(),rows).Y}, height {first.ActualHeight}, viewport {rows.ActualHeight}");
+        Save(window,"decimal");
+        text.CaretIndex=text.Text.Length;
+        KeyDown(Key.Right);
+        Check(rows.SelectedItem is Row { Title:"复制计算结果" },"action layer");
+        KeyDown(Key.Escape);
+        Check(text.Text=="0.1+0.2","restore query");
+        text.Clear();
+        Check(rows.Items.Count==0,"clear");
+        text.Text="/";
+        await WaitForAsync(()=>rows.Items.Count>0);
+        await Task.Delay(190);
+        Console.WriteLine($"Drives {rows.Items.Count} {window.PanelBody.ActualHeight} {rows.ActualHeight} {window.Notice.Text}");
+        Check(rows.Items.Count>0 && Math.Abs(window.PanelBody.ActualHeight-(79+52*Math.Min(6,rows.Items.Count)))<1,"drives");
+        Save(window,"drives");
+        await Task.Delay(155);
+        Check(window.IsActive && text.IsKeyboardFocused,"native input focus");
+        KeyDown(Key.Enter);
+        text.Text="=1+1";
+        KeyDown(Key.Enter,true);
+        Check(!window.Context.IsVisible,"stale return cancelled");
+        text.Text="/";
+        await WaitForAsync(()=>rows.Items.Count>0);
+        await Task.Delay(160);
+        KeyDown(Key.Enter);
+        KeyDown(Key.Enter,true);
+        await WaitForAsync(()=>window.Context.IsVisible);
+        Check(window.Context.IsVisible && text.Text=="","enter local drive by return");
+        text.Text="2025";
+        await Task.Delay(120);
+        Check(!rows.Items.Cast<Row>().Any(r=>r.Item.Kind==Kind.Number),"directory filter bypasses calculator");
+        KeyDown(Key.Escape);
+        KeyDown(Key.Back);
+        await WaitForAsync(()=>text.Text=="/" && rows.Items.Count>0);
+        Check(text.Text=="/" && rows.SelectedIndex==0,"directory return restores selection");
+        text.Text="re";
+        await WaitForAsync(()=>rows.Items.Count>0);
+        Check(rows.Items.Count>0,"installed apps");
+        Check(rows.Items.Cast<Row>().All(r=>r.Item.Kind==Kind.App && r.Subtitle=="" &&
+            !r.Title.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)), "applications use a single display name");
+        Check(!FileSources.IncludeSearchResult("ExampleSetup.EXE",false,"Example") &&
+            !FileSources.IncludeSearchResult("Example.msi",false,"Example") &&
+            !FileSources.IncludeSearchResult("Example.lnk",false,"Example") &&
+            FileSources.IncludeSearchResult("Example.EXE",false,".exe") &&
+            FileSources.IncludeSearchResult("Example.msi",true,"Example") &&
+            FileSources.IncludeSearchResult("Example.pdf",false,"Example"), "filter installers only in default searches");
+        text.CaretIndex=text.Text.Length;
+        await Task.Delay(180);
+        Save(window,"apps");
+        KeyDown(Key.Right);
+        Check(window.Context.IsVisible && rows.Items.Count>0,"actions");
+        await Task.Delay(175);
+        Save(window,"actions");
+        KeyDown(Key.Escape);
+        Check(text.Text=="re","back to list");
+        options.WindowsSearch=true;
+        for (int i=0;i<50;i++) text.Text="unmatched"+i;
+        text.Text="(1280+320)/4";
+        await Task.Delay(350);
+        Check(rows.SelectedItem is Row { Title:"400" } && rows.Items.Count==1,"stale batches discarded");
+        options.Apps=false;
+        text.Text="年报";
+        await WaitForAsync(()=>window.Notice.Text!="正在搜索文件…");
+        Check(rows.Items.Count!=0 || window.Notice.Text.Length!=0,"real file search diagnosis");
+        await Task.Delay(160);
+        Save(window,"scope");
+        options.Theme="Light";
+        options.Accent="Crimson";
+        options.ApplyTheme();
+        text.Text="=24*365";
+        await Task.Delay(160);
+        Save(window,"light");
+        if (Environment.GetCommandLineArgs().Contains("--benchmark"))
+        {
+            options.WindowsSearch=false;
+            options.Apps=true;
+            var times=new List<double>();
+            for (int i=0;i<200;i++)
+            {
+                var draw=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                void Frame(object? s,EventArgs e)
+                {
+                    CompositionTarget.Rendering-=Frame;
+                    draw.TrySetResult();
+                }
+                CompositionTarget.Rendering+=Frame;
+                var watch=Stopwatch.StartNew();
+                text.Text=i%2==0 ? "re" : "e";
+                await draw.Task.WaitAsync(TimeSpan.FromSeconds(3));
+                times.Add(watch.Elapsed.TotalMilliseconds);
+            }
+            Console.WriteLine($"App input-to-render P95 {times.Order().ElementAt(189):F1} ms for {times.Count} searches");
+        }
+        await VerifyPlugins(window,options,KeyDown);
+        window.Hide();
+        using var files=new FileSources();
+        var indexed=await files.SearchAsync("Windows",false,true,default);
+        Console.WriteLine($"Windows Search returned {indexed.Items.Count} hits; {indexed.Message}");
+        if (Environment.GetCommandLineArgs().Contains("--benchmark") && indexed.Items.Count>0)
+        {
+            var times=new List<double>();
+            int count=0;
+            foreach(var i in Enumerable.Range(0,200))
+            {
+                var watch=Stopwatch.StartNew();
+                var hits=await files.SearchAsync(i%2==0 ? "Windows" : "Microsoft",false,true,default);
+                if (hits.Items.Count>0) count++;
+                times.Add(watch.Elapsed.TotalMilliseconds);
+            }
+            Console.WriteLine($"Index including debounce P95 {times.Order().ElementAt(189):F1} ms for {times.Count} searches ({count} nonempty)");
+        }
+        var batch=await files.BrowseAsync(AppContext.BaseDirectory,"Anzu",500,default);
+        Check(batch.Items.Count>0 && batch.Items.All(x=>x.Name.Contains("Anzu",StringComparison.OrdinalIgnoreCase)),"filter local folder");
+        foreach (var bad in new[]{@"\\host\share",@"\\.\C:",@"C:\file:ads"})
+            Check((await files.BrowseAsync(bad,"",10,default)).Items.Count==0,"reject non-local/alternate stream");
+        var fallback=await files.SearchAsync("nonexistent-anzu-test",true,true,default);
+        Check(fallback.Message!=null || fallback.Items.Count>0,"optional Everything or fallback");
+        if (!FileSources.IsEverythingRunning())
+            Check(fallback.FellBack,"Everything absent, Windows Search fallback");
+        options.Theme="Dark"; options.Accent="Blue"; options.Hotkey="Alt+Space"; options.Apps=true; options.ApplyTheme();
+        static IEnumerable<CheckBox> Boxes(DependencyObject parent)
+        {
+            for (int i=0;i<VisualTreeHelper.GetChildrenCount(parent);i++)
+            {
+                var child=VisualTreeHelper.GetChild(parent,i);
+                if (child is CheckBox box) yield return box;
+                foreach (var nested in Boxes(child)) yield return nested;
+            }
+        }
+        bool? startupState=false;
+        var prefs=new PreferencesWindow(new PreferencesModel
+        {
+            Options=options, SetHotkey=_=>null, SetStartup=v=>{startupState=v;return null;}, GetStartup=()=>startupState, Changed=options.ApplyTheme,
+            ClearHistory=()=>true, TestSearch=()=>{}, DescribeSources=()=>files.DescribeAsync(default)
+        }) { ShowActivated=false };
+        Check(prefs.Title=="Anzu 偏好设置" && prefs.Icon!=null,"Anzu preferences identity");
+        prefs.Show();
+        for(int i=0;i<5;i++)
+        {
+            prefs.Navigation.SelectedIndex=i;
+            await Task.Delay(135);
+            Check(prefs.PageBody.Children.Count>0 && prefs.ActualWidth==780 && prefs.ActualHeight==520,"preferences "+i);
+            Save(prefs,"prefs"+i);
+        }
+        prefs.Navigation.SelectedIndex=3;
+        await Task.Delay(130);
+        Check(Boxes(prefs.PageBody).Count()==3,"independent plugin toggles");
+        var translation=Boxes(prefs.PageBody).Single(x=>System.Windows.Automation.AutomationProperties.GetName(x)=="快速翻译");
+        translation.IsChecked=false;
+        translation.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(options.DisabledPlugins.SetEquals(["fy"]),"translation toggle isolated");
+        prefs.ShowTranslationSettings();
+        await Task.Delay(130);
+        Save(prefs,"translation-settings");
+        foreach (var stateToRead in new bool?[]{true,null,false})
+        {
+            startupState=stateToRead;
+            prefs.Navigation.SelectedIndex=1;
+            prefs.Navigation.SelectedIndex=0;
+            await Task.Delay(110);
+            var startup=Boxes(prefs.PageBody).Single(x=>System.Windows.Automation.AutomationProperties.GetName(x)=="开机静默自启");
+            Check(startup.IsChecked==startupState && startup.IsEnabled==startupState.HasValue,
+                "startup readback "+(startupState?.ToString()??"unavailable"));
+        }
+        prefs.Close();
+    }
+}
