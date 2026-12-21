@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -39,12 +40,26 @@ internal sealed class Row(Hit item,bool pinned) : INotifyPropertyChanged
     private string? preview;
     public string Hint
     {
-        get=>hint;
+        get=>actionHint??hint;
         set { if (hint==value) return; hint=value; Notify(nameof(Hint)); }
     }
     private string hint="";
+    private string? actionHint;
+    public void PreviewAppAction(ModifierKeys modifiers)
+    {
+        var value=item.Kind==Kind.App && item.Path!=null ? modifiers switch
+        {
+            ModifierKeys.Control => "定位",
+            ModifierKeys.Shift => "复制",
+            _ => null
+        } : null;
+        if (actionHint==value) return;
+        actionHint=value;
+        Notify(nameof(Hint));
+    }
     public Visibility GlyphVisibility => Icon==null ? Visibility.Visible : Visibility.Collapsed;
     public ImageSource? Icon { get; private set; }
+    public bool LoadingIcon { get; set; }
     public void SetIcon(ImageSource? image)
     {
         Icon=image;
@@ -67,29 +82,40 @@ internal partial class LauncherWindow
     }
     [DllImport("shell32",CharSet=CharSet.Unicode)] private static extern nint SHGetFileInfo(string path,int attributes,out ShellInfo info,int size,uint flags);
     [DllImport("user32")] private static extern bool DestroyIcon(nint icon);
-    private readonly Dictionary<string,Task<ImageSource?>> icons=new();
+    [DllImport("shell32",CharSet=CharSet.Unicode)] private static extern uint ExtractIconEx(string path,int index,out nint large,nint small,uint count);
+    private readonly Dictionary<string,Task<ImageSource?>> icons=new(StringComparer.OrdinalIgnoreCase);
     private readonly SemaphoreSlim iconSlots=new(3);
 
-    private void LoadIcon(object sender,RoutedEventArgs e)=>_ = UpdateIconAsync((Image)sender);
-    private void IconChanged(object sender,DependencyPropertyChangedEventArgs e)=>_ = UpdateIconAsync((Image)sender);
-
-    private async Task UpdateIconAsync(Image image)
+    private void LoadIcon(object sender,RoutedEventArgs e)=>LoadImage((Image)sender);
+    private void IconChanged(object sender,DependencyPropertyChangedEventArgs e)=>LoadImage((Image)sender);
+    private void LoadImage(Image image)
     {
-        if (!image.IsLoaded || image.DataContext is not Row row || row.Icon!=null) return;
+        if (image.IsLoaded && image.DataContext is Row row) _ = UpdateIconAsync(row);
+    }
+
+    private async Task UpdateIconAsync(Row row)
+    {
+        if (row.Icon!=null || row.LoadingIcon || disposing) return;
         var pluginPath=row.Item.Plugin?.AppIconPath;
         var path=pluginPath??row.Item.Path;
         if (string.IsNullOrEmpty(path)) return;
         bool app=pluginPath!=null || row.Item.Kind==Kind.App, directory=row.Item.Kind==Kind.Directory;
         var key=app ? path : directory ? "folder" : "doc"+Path.GetExtension(path);
+        row.LoadingIcon=true;
         if (!icons.TryGetValue(key,out var task))
         {
             if (icons.Count>=512) icons.Remove(icons.Keys.First());
-            icons[key]=task=ReadIconAsync(app ? path : directory ? "folder" : "file"+Path.GetExtension(path),app,directory,pluginPath!=null);
+            icons[key]=task=ReadIconAsync(app ? path : directory ? "folder" : "file"+Path.GetExtension(path),app,directory);
         }
         var source=await task;
-        if (image.DataContext==row && !disposing) row.SetIcon(source);
+        row.LoadingIcon=false;
+        if (source==null)
+        {
+            if (icons.GetValueOrDefault(key)==task) icons.Remove(key);
+        }
+        else if (!disposing) row.SetIcon(source);
     }
-    private async Task<ImageSource?> ReadIconAsync(string name,bool app,bool directory,bool pluginApp)
+    private async Task<ImageSource?> ReadIconAsync(string name,bool app,bool directory)
     {
         await iconSlots.WaitAsync();
         try
@@ -97,15 +123,25 @@ internal partial class LauncherWindow
             if (disposing) return null;
             return await Task.Run<ImageSource?>(()=>
             {
-                if (pluginApp && (!name.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) || !FileSources.DirectPath(name))) return null;
-                if (SHGetFileInfo(name,directory ? 16 : 128,out var info,Marshal.SizeOf<ShellInfo>(),app ? 0x100u : 0x110u)==0 || info.Icon==0) return null;
+                nint icon=0;
+                if (app)
+                {
+                    if (!name.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) || !FileSources.DirectPath(name)) return null;
+                    // Prefer the executable resource over a shell-cached generic application icon.
+                    ExtractIconEx(name,0,out icon,0,1);
+                }
+                if (icon==0)
+                {
+                    if (SHGetFileInfo(name,directory ? 16 : 128,out var info,Marshal.SizeOf<ShellInfo>(),app ? 0x100u : 0x110u)==0 || info.Icon==0) return null;
+                    icon=info.Icon;
+                }
                 try
                 {
-                    var bitmap=Imaging.CreateBitmapSourceFromHIcon(info.Icon,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());
+                    var bitmap=Imaging.CreateBitmapSourceFromHIcon(icon,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());
                     bitmap.Freeze();
                     return bitmap;
                 }
-                finally { DestroyIcon(info.Icon); }
+                finally { DestroyIcon(icon); }
             });
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }

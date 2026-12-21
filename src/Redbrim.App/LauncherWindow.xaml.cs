@@ -165,12 +165,19 @@ internal partial class LauncherWindow : Window, IDisposable
         Crumb.ToolTip=target?.Path ?? Crumb.Text;
     }
     public void OpenPreferences()=>OpenSettings(false);
+    public void CheckUpdates()
+    {
+        OpenSettings(false);
+        if (preferences is not { } page) return;
+        page.Navigation.SelectedIndex=0;
+        _ = page.CheckUpdatesAsync(checkOnly:true);
+    }
     private void PluginPreferences()=>OpenSettings(true);
     private void OpenSettings(bool pluginPage,bool translate=false)
     {
         if (preferences!=null) { preferences.Activate(); return; }
         CancelPress();
-        bool resume=IsVisible, test=false;
+        bool resume=IsVisible;
         suspended=true;
         search?.Cancel();
         if (resume) Hide();
@@ -191,21 +198,20 @@ internal partial class LauncherWindow : Window, IDisposable
                 if (!LocalStore.ClearHistory(out var empty)) return false;
                 usage=empty;
                 return true;
-            },
-            TestSearch=()=>{ test=true; preferences?.Close(); }
+            }
         });
         preferences.Closed+=(_,_)=>
         {
             preferences=null;
             suspended=false;
-            if (disposing || (!test && !resume)) return;
+            if (disposing || !resume) return;
             _ = Dispatcher.InvokeAsync(()=>
             {
                 if (disposing) return;
-                if (test || !options.Directory && folder!=null)
+                if (!options.Directory && folder!=null)
                 {
                     ResetNavigation();
-                    SetInput(test ? "年报" : "");
+                    SetInput("");
                 }
                 else if (beforeActions!=null)
                 {
@@ -214,7 +220,7 @@ internal partial class LauncherWindow : Window, IDisposable
                     target=null;
                 }
                 Wake();
-                Refresh(test || saved.Directory!=folder ? null : saved);
+                Refresh(saved.Directory!=folder ? null : saved);
             });
         };
         if (translate) preferences.ShowTranslationSettings();

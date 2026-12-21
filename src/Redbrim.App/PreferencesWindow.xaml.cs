@@ -17,7 +17,8 @@ internal sealed class PreferencesModel
     public Func<bool?> GetStartup { get; init; } = () => false;
     public required Action Changed { get; init; }
     public required Func<bool> ClearHistory { get; init; }
-    public required Action TestSearch { get; init; }
+    public Action<Version> OpenDownload { get; init; } = PreferencesWindow.OpenInstallerLink;
+    public Func<CancellationToken,Task<Version>> CheckLatest { get; init; } = AppUpdates.LatestAsync;
     public required Func<Task<string>> DescribeSources { get; init; }
 }
 
@@ -29,19 +30,18 @@ internal partial class PreferencesWindow : Window
     private readonly TextBlock hint = Note("");
     private bool recording;
     private int diagnosis;
-    private static readonly string[] Titles = ["常规", "搜索与文件", "外观主题", "插件扩展", "Workflows"];
+    private static readonly string[] Titles = ["常规", "搜索", "外观", "插件"];
 
     public PreferencesWindow(PreferencesModel model)
     {
         this.model = model;
         InitializeComponent();
         Deactivated += (_, _) => CancelRecording();
-        Closed += (_, _) => diagnosis++;
+        Closed += (_, _) => { diagnosis++; CancelUpdateCheck(); };
         AddTab(0, "\uE713", "#A5ACB6", "#636975");
         AddTab(1, "\uE8B7", "#53BAFF", "#1269EB");
         AddTab(2, "\uE790", "#FF937D", "#E3306A");
         AddTab(3, "\uEA86", "#B68AFF", "#7252DE");
-        AddTab(4, "\uE8CE", "#48D7AD", "#139772", "v2");
         Navigation.SelectedIndex = 0;
     }
 
@@ -80,13 +80,9 @@ internal partial class PreferencesWindow : Window
         };
     }
 
-    private void AddTab(int index, string code, string start, string end, string version = "")
+    private void AddTab(int index, string code, string start, string end)
     {
         var tab = new DockPanel();
-        var badge = LabelText(version, 12);
-        badge.Opacity = 0.85;
-        DockPanel.SetDock(badge, Dock.Right);
-        tab.Children.Add(badge);
         tab.Children.Add(Glyph(code, start, end));
         var name = LabelText(Titles[index]);
         name.Margin = new Thickness(10, 0, 0, 0);
@@ -101,6 +97,7 @@ internal partial class PreferencesWindow : Window
         if (index < 0) return;
         CancelRecording();
         diagnosis++;
+        CancelUpdateCheck();
         PageBody.Children.Clear();
         Scroll.ScrollToTop();
         var title = LabelText(Titles[index], 22);
@@ -113,7 +110,6 @@ internal partial class PreferencesWindow : Window
             case 1: Sources(); break;
             case 2: Appearance(); break;
             case 3: PluginPage(); break;
-            case 4: Workflows(); break;
         }
     }
 
@@ -172,10 +168,9 @@ internal partial class PreferencesWindow : Window
     {
         record = CommandButton("", () => ShowHotkey(!recording));
         record.MinWidth = 145;
-        record.ToolTip = "点击录制新的组合键";
         AutomationProperties.SetName(record, "录制全局唤起热键");
         record.LostKeyboardFocus += (_, _) => CancelRecording();
-        Heading("唤起与启动", true);
+        VersionPanel();
         ShowHotkey(false);
         var keys = new StackPanel { Orientation = Orientation.Horizontal };
         keys.Children.Add(record);
@@ -183,7 +178,7 @@ internal partial class PreferencesWindow : Window
         tray.Margin = new Thickness(6, 0, 0, 0);
         keys.Children.Add(tray);
         var enabled = model.GetStartup();
-        var startup = Toggle("开机静默自启", enabled == true, (toggle, value) =>
+        var startup = Toggle("登录时启动", enabled == true, (toggle, value) =>
         {
             if (model.SetStartup(value) is string error)
             {
@@ -195,15 +190,13 @@ internal partial class PreferencesWindow : Window
         });
         startup.IsChecked = enabled;
         startup.IsEnabled = enabled.HasValue;
-        Group(Row("全局唤起热键", "", keys), Row("开机静默自启", enabled.HasValue
-            ? "登录 Windows 后驻留托盘，不弹出搜索框。" : "无法读取启动项或启动项指向其他程序，已保留原值。", startup));
+        Group(Row("唤起快捷键", "", keys), Row("登录时启动", enabled.HasValue
+            ? "" : "无法读取启动项或启动项指向其他程序，已保留原值。", startup));
         hint.Margin = new Thickness(2, 7, 2, 0);
         PageBody.Children.Add(hint);
-        Heading("与其他工具共存");
-        Group(Row("可与 Listary 同时使用", "Anzu 不占用双击 Ctrl，也不接管打开与另存为对话框。"));
-        Heading("本地使用记录");
+        Heading("使用记录");
         var status = Note("");
-        Group(Row("使用频次与首选", "清理后保留热键、外观和搜索设置。", CommandButton("清理记录…", () =>
+        Group(Row("使用频次与首选项", "", CommandButton("清理记录…", () =>
         {
             if (MessageBox.Show(this, "清除全部使用频次和首选记录？此操作无法撤销。", "清理本地记录",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
@@ -221,10 +214,9 @@ internal partial class PreferencesWindow : Window
     {
         recording = active;
         record.Content = active ? "请按组合键…" : Settings.Hotkey.Length == 0 ? "录制热键…" : Settings.Hotkey.Replace("+", " + ");
-        hint.Text = error ?? (active ? "按下带 Ctrl、Alt 或 Shift 的组合键，按 Esc 取消。" :
-            Settings.Hotkey.Length == 0 ? "已关闭全局热键，可从托盘打开 Anzu。" :
-            Settings.Hotkey == "Alt+Space" ? "Alt + Space 会替代 Windows 的窗口菜单快捷键。点击热键可重新录制。" :
-            "点击热键重新录制，或选择仅从托盘打开。");
+        hint.Text = error ?? (active ? "按下新组合键，按 Esc 取消。" : "");
+        hint.Visibility = hint.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        record.ToolTip = Settings.Hotkey == "Alt+Space" ? "替代 Windows 窗口菜单快捷键，点击更改" : "点击录制新的组合键";
         hint.SetResourceReference(ForegroundProperty, error != null || active ? "LinkCaretBrush" : "MutedBrush");
     }
 
@@ -277,46 +269,43 @@ internal partial class PreferencesWindow : Window
     private void Sources()
     {
         var status = Note("");
-        void Refresh() => _ = DiagnoseAsync(status);
-        DockPanel Source(string name, string info, bool enabled, Action<bool> apply)
+        status.Visibility = Visibility.Collapsed;
+        DockPanel Source(string name, bool enabled, Action<bool> apply, string? tip = null)
         {
             var toggle = Toggle(name, enabled, (_, value) =>
             {
                 apply(value);
                 model.Changed();
-                Refresh();
+                diagnosis++;
+                status.Visibility = Visibility.Collapsed;
             });
-            return Row(name, info, toggle);
+            toggle.ToolTip = tip;
+            return Row(name, "", toggle);
         }
-
-        var apps = Source("应用程序", "查找开始菜单与已注册的应用。", Settings.Apps, v => Settings.Apps = v);
-        var files = Source("Windows Search 系统索引", "在 Windows 已收录的位置查找文件。", Settings.WindowsSearch, v => Settings.WindowsSearch = v);
-        var folders = Source("目录浏览", "输入 / 查看磁盘，或输入绝对路径直达目录。", Settings.Directory, v => Settings.Directory = v);
-        var math = Source("十进制计算器", "支持四则运算与括号。", Settings.Calculator, v => Settings.Calculator = v);
-        Group(apps, files, Source("按需接入 Everything", "可选。开启后优先用本机运行的 Everything；不可用时回退到已启用的系统索引。",
-            Settings.Everything, v => Settings.Everything = v));
-        var line = new DockPanel { Margin = new Thickness(2, 10, 2, 10) };
-        var test = CommandButton("试搜“年报”", model.TestSearch);
-        test.Margin = new Thickness(8, 0, 0, 0);
-        DockPanel.SetDock(test, Dock.Right);
-        line.Children.Add(test);
-        var refresh = CommandButton("刷新", Refresh);
-        refresh.Margin = new Thickness(8, 0, 0, 0);
-        DockPanel.SetDock(refresh, Dock.Right);
-        line.Children.Add(refresh);
-        line.Children.Add(status);
-        PageBody.Children.Add(line);
-        Group(folders, math);
-        Refresh();
+        Group(Source("应用程序", Settings.Apps, v => Settings.Apps = v),
+              Source("目录浏览", Settings.Directory, v => Settings.Directory = v, "输入 / 或本机目录路径"),
+              Source("计算器", Settings.Calculator, v => Settings.Calculator = v));
+        var header = new DockPanel { Margin = new Thickness(1, 12, 1, 8) };
+        var diagnose = CommandButton("检查索引范围", () => _ = DiagnoseAsync(status));
+        DockPanel.SetDock(diagnose, Dock.Right);
+        header.Children.Add(diagnose);
+        var caption = LabelText("文件搜索");
+        caption.FontWeight = FontWeights.SemiBold;
+        header.Children.Add(caption);
+        PageBody.Children.Add(header);
+        Group(Source("Windows Search", Settings.WindowsSearch, v => Settings.WindowsSearch = v, "仅搜索系统索引覆盖的位置"),
+              Source("优先使用 Everything", Settings.Everything, v => Settings.Everything = v, "需在本机运行 Everything，未运行时回退到已启用的系统索引"));
+        PageBody.Children.Add(status);
     }
 
     private async Task DiagnoseAsync(TextBlock status)
     {
         int current = ++diagnosis;
+        status.Visibility = Visibility.Visible;
         status.Text = "正在检查本机搜索范围…";
         string result;
         try { result = await model.DescribeSources(); }
-        catch (Exception) { result = "暂时无法读取搜索范围，请刷新重试。"; }
+        catch (Exception) { result = "暂时无法读取搜索范围，请重试。"; }
         if (current == diagnosis) status.Text = result;
     }
 
@@ -336,9 +325,9 @@ internal partial class PreferencesWindow : Window
         query.Children.Add(text);
         panel.Children.Add(query);
         var selected = LabelText("  Visual Studio Code", 11);
-        selected.SetResourceReference(ForegroundProperty, "SelectedTextBrush");
+        selected.SetResourceReference(TextBlock.ForegroundProperty, "SelectedTextBrush");
         selected.Padding = new Thickness(3);
-        selected.SetResourceReference(BackgroundProperty, "AccentBrush");
+        selected.SetResourceReference(TextBlock.BackgroundProperty, "AccentBrush");
         panel.Children.Add(selected);
         return new Border
         {
@@ -386,8 +375,8 @@ internal partial class PreferencesWindow : Window
         right.Clip = new RectangleGeometry(new Rect(64, 0, 64, 57));
         system.Children.Add(left);
         system.Children.Add(right);
-        Choice(themes, "Alfred Dark", Miniature(true), () => Settings.Theme == "Dark", () => Settings.Theme = "Dark");
-        Choice(themes, "Alfred Light", Miniature(false), () => Settings.Theme == "Light", () => Settings.Theme = "Light");
+        Choice(themes, "深色", Miniature(true), () => Settings.Theme == "Dark", () => Settings.Theme = "Dark");
+        Choice(themes, "浅色", Miniature(false), () => Settings.Theme == "Light", () => Settings.Theme = "Light");
         Choice(themes, "跟随系统", system, () => Settings.Theme == "System", () => Settings.Theme = "System");
         PageBody.Children.Add(themes);
         static Border Swatch(byte r, byte g, byte b) => new()
@@ -397,48 +386,7 @@ internal partial class PreferencesWindow : Window
         Choice(accents, "经典蓝", Swatch(37, 99, 235), () => Settings.Accent == "Blue", () => Settings.Accent = "Blue");
         Choice(accents, "绯红", Swatch(206, 35, 62), () => Settings.Accent == "Crimson", () => Settings.Accent = "Crimson");
         foreach (var update in labels) update();
-        Group(Row("选中行强调色", "", accents));
-        Heading("01  绯红宽檐");
-        var icons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, 10, 0, 10) };
-        foreach (int size in new[] { 256, 128, 96, 64, 48, 40, 32, 24, 20, 16 })
-        {
-            var icon = Hat(size, Math.Min(size, size switch { 256 => 80, 128 => 64, 96 => 52, 64 => 44, _ => 36 }));
-            icon.Margin = new Thickness(5, 0, 5, 0);
-            icon.ToolTip = $"{size} × {size} px";
-            icons.Children.Add(icon);
-        }
-        Group(icons);
-        PageBody.Children.Add(Note("256 至 16 px 多帧预览，32 px 及以下使用托盘专稿。"));
+        Group(Row("强调色", "", accents));
     }
 
-    private void Workflows()
-    {
-        Heading("可视化编排     ·     v2 预留", true);
-        PageBody.Children.Add(Note("通过关键词触发工作流，筛选结果后交给指定动作。"));
-        var flow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, 25, 0, 25) };
-        void Step(Border glyph, string title, string sample)
-        {
-            if (flow.Children.Count > 0) flow.Children.Add(Note("  →  "));
-            var step = new StackPanel { Width = 132 };
-            glyph.Margin = new Thickness(0, 0, 0, 9);
-            step.Children.Add(glyph);
-            var name = LabelText(title);
-            name.TextAlignment = TextAlignment.Center;
-            var description = Note(sample);
-            description.TextAlignment = TextAlignment.Center;
-            step.Children.Add(name);
-            step.Children.Add(description);
-            flow.Children.Add(step);
-        }
-        Step(Glyph("\uE765", "#53BAFF", "#1269EB"), "关键词触发", "doc 项目");
-        Step(Glyph("\uE943", "#B68AFF", "#7252DE"), "脚本过滤", "筛选匹配的文档");
-        Step(Glyph("\uE8B7", "#48D7AD", "#139772"), "定位文件", "由用户确认目标");
-        Heading("流程示例");
-        Group(flow);
-        Heading("独立编排器");
-        Group(Row("按需启动", "计划作为可选插件，在独立的低权限进程中运行。"));
-        PageBody.Children.Add(Note("当前版本仅展示示例，不加载编排器，也没有工作流后台进程。"));
-    }
 }

@@ -176,7 +176,7 @@ internal partial class LauncherWindow
             {
                 if (!plugins.Registry.IsEnabled(slot))
                 {
-                    FeedbackText(slot.Name+"已关闭。",("插件扩展",PluginPreferences));
+                    FeedbackText(slot.Name+"已关闭。",("插件",PluginPreferences));
                     return;
                 }
                 if (operation!=null) FeedbackText("正在执行 · "+operation.Title);
@@ -221,7 +221,7 @@ internal partial class LauncherWindow
                     await result;
                     if (!Current()) return;
                 }
-                Publish(matches.Select(a=>new Hit("app:"+a.Id,a.Name,"",Kind.App,a.Path,a)),"app",!fileEnabled);
+                Publish(matches.Select(a=>new Hit("app:"+a.Id,a.Name,a.DisplayPath,Kind.App,a.Path,a)),"app",!fileEnabled);
             }
             if (result==null)
             {
@@ -257,6 +257,9 @@ internal partial class LauncherWindow
     private void ShowRows(Row[] items)
     {
         rows=items;
+        // A file batch replaces the rows even when WPF reuses the visible image controls.
+        foreach (var row in items.Take(visibleCount))
+            if (row.Item.Kind==Kind.App) _ = UpdateIconAsync(row);
         Rows.ItemsSource=items;
         Rows.Visibility=items.Length==0 ? Visibility.Collapsed : Visibility.Visible;
         Rows.Height=Math.Min(visibleCount,items.Length)*52;

@@ -53,7 +53,7 @@ public sealed class PluginRegistry
         Func<CancellationToken,Task<PluginResult>> operation, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (!IsEnabled(slot)) return new([],slot.Name+"已关闭，可在插件扩展中开启。");
+        if (!IsEnabled(slot)) return new([],slot.Name+"已关闭，可在偏好设置的“插件”中开启。");
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(15));
         var ct=deadline.Token;

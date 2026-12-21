@@ -1,6 +1,6 @@
 # Anzu 命令插件
 
-在“偏好设置 → 插件扩展”分别管理三个命令。按 Alt + Space 唤起搜索框，输入关键词和空格才进入插件。单独输入 `fy`、`kill`、`port` 仍是普通搜索。Ctrl + K 打开当前结果的操作菜单。
+在“偏好设置 → 插件”分别管理三个命令。按 Alt + Space 唤起搜索框，输入关键词和空格才进入插件。单独输入 `fy`、`kill`、`port` 仍是普通搜索。Ctrl + K 打开当前结果的操作菜单。
 
 | 输入 | 默认操作 | 其他操作 |
 | --- | --- | --- |
@@ -11,7 +11,7 @@
 
 ## 翻译与隐私
 
-在“插件扩展 → 翻译设置”输入 [Azure Translator 的密钥和资源区域](https://learn.microsoft.com/azure/ai-services/translator/text-translation/reference/authentication)。全局资源可以留空区域。Anzu 使用 Windows DPAPI 按当前用户加密，保存在 `%LOCALAPPDATA%\Anzu\translator.dpapi`。卸载保留用户配置，需要删除凭据时请先点“移除密钥”。
+在“插件 → 翻译设置”输入 [Azure Translator 的密钥和资源区域](https://learn.microsoft.com/azure/ai-services/translator/text-translation/reference/authentication)。全局资源可以留空区域。Anzu 使用 Windows DPAPI 按当前用户加密，保存在 `%LOCALAPPDATA%\Anzu\translator.dpapi`。卸载保留用户配置，需要删除凭据时请先点“移除密钥”。
 
 默认手动提交。开启自动翻译后，在翻译命令中停顿 0.5 秒即会发给微软，可能产生服务费用。Anzu 不记录原文和译文。没有密钥时，可按 Ctrl + K 选择用 Google 翻译打开，确认后才会将短文本放入网址。浏览器历史可能保留原文。
 
@@ -34,7 +34,7 @@
 | `Anzu.Plugins.Translation.dll` | `fy` | [翻译](../src/Anzu.Plugins.Translation) |
 | `Anzu.Plugins.SystemTools.dll` | `kill`、`port` | [本机工具](../src/Anzu.Plugins.SystemTools) |
 
-通过“偏好设置 → 插件扩展”启停各个命令。插件随整包更新。把其他 DLL 复制到安装目录不会自动注册插件。
+通过“偏好设置 → 插件”启停各个命令。插件随整包更新。把其他 DLL 复制到安装目录不会自动注册插件。
 
 ## 开发说明
 

@@ -13,7 +13,6 @@ internal partial class PreferencesWindow
     private void PluginPage()
     {
         var slots=Extensions.Registry.Slots;
-        Heading("输入关键词和空格即可使用",true);
         Group(slots.Select(slot =>
         {
             var toggle=Toggle(slot.Name,Extensions.Registry.IsEnabled(slot),(_,value)=>
@@ -35,10 +34,9 @@ internal partial class PreferencesWindow
             line.Children.Add(Row(slot.Name,slot.Example,toggle));
             return line;
         }).ToArray());
-        Heading("翻译服务");
-        Group(Row("Azure Translator","配置密钥后可在搜索框内翻译。也可通过 Ctrl + K 使用网页翻译。",
+        Heading("翻译");
+        Group(Row("Azure Translator","",
             CommandButton("翻译设置",ShowTranslationSettings)));
-        PageBody.Children.Add(Note("仅加载随 Anzu 发布的插件。进程与端口查询在本机执行，不会持续监控。"));
     }
 
     internal void ShowTranslationSettings()
@@ -46,11 +44,11 @@ internal partial class PreferencesWindow
         Navigation.SelectedIndex=3;
         Scroll.ScrollToTop();
         PageBody.Children.Clear();
-        var header=new DockPanel { Margin=new Thickness(0,0,0,16) };
-        var back=CommandButton("‹  插件扩展",()=>
+        var header=new DockPanel { Margin=new Thickness(0,0,0,12) };
+        var back=CommandButton("‹  插件",()=>
         {
             PageBody.Children.Clear();
-            var label=LabelText("插件扩展",22);
+            var label=LabelText("插件",22);
             label.FontWeight=FontWeights.SemiBold;
             label.Margin=new Thickness(0,0,0,14);
             PageBody.Children.Add(label);
@@ -58,7 +56,7 @@ internal partial class PreferencesWindow
         });
         back.Margin=new Thickness(0,0,14,0);
         header.Children.Add(back);
-        var title=LabelText("翻译设置",21);
+        var title=LabelText("Azure 翻译设置",21);
         title.FontWeight=FontWeights.SemiBold;
         header.Children.Add(title);
         PageBody.Children.Add(header);
@@ -123,13 +121,12 @@ internal partial class PreferencesWindow
         save.Margin=new Thickness(8,0,0,0);
         buttons.Children.Add(clear);
         buttons.Children.Add(save);
-        Heading("Azure Translator",true);
-        Group(Row("订阅密钥","仅用于请求微软翻译服务。",key),
-              Row("资源区域","如 eastus，全局资源可留空。",region),
+        Group(Row("订阅密钥","",key),
+              Row("资源区域","全局资源可留空。",region),
               Row("本机凭据","",buttons));
         PageBody.Children.Add(status);
-        Heading("发送方式");
+        status.Margin=new Thickness(0,4,0,12);
         Group(Row("输入后自动翻译","仅在 fy 模式停顿 0.5 秒后发给微软。关闭时按 Enter 发送。",auto));
-        PageBody.Children.Add(Note("不保存翻译记录。使用网页翻译前会单独确认，网址可能保留在浏览器历史记录中。"));
+        PageBody.Children.Add(Note("Anzu 不保存翻译记录。网页翻译会先确认，原文可能留在浏览器历史中。"));
     }
 }

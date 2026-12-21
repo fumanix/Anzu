@@ -38,10 +38,19 @@ internal partial class LauncherWindow
     }
     private void PreviewModifier()
     {
-        if (preview!=null) preview.Subtitle=preview.Item.Detail;
+        if (preview!=null)
+        {
+            preview.Subtitle=preview.Item.Detail;
+            preview.PreviewAppAction(ModifierKeys.None);
+        }
         preview=Selected;
         if (preview==null || composing || target!=null) return;
         var hit=preview.Item;
+        if (hit.Kind==Kind.App)
+        {
+            preview.PreviewAppAction(Keyboard.Modifiers);
+            return;
+        }
         if (hit.Plugin!=null)
         {
             var shortcut=Shortcut(EnterVerb(Keyboard.Modifiers));

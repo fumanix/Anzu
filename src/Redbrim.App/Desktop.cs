@@ -139,6 +139,7 @@ internal sealed class Desktop : IDisposable
                 }
                 Item("唤起 Anzu",()=>window.Wake());
                 Item("偏好设置…",window.OpenPreferences);
+                Item("检查更新…",window.CheckUpdates);
                 menu.Items.Add(new Separator());
                 Item("退出 Anzu",()=>Application.Current.Shutdown());
                 SetForegroundWindow(hwnd);

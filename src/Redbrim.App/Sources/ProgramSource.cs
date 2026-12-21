@@ -7,11 +7,15 @@ using System.Runtime.InteropServices;
 
 namespace Redbrim.App.Sources;
 
-internal sealed record ProgramHit(string Name, string Id, string? Path);
+internal sealed record ProgramHit(string Name, string Id, string? Path, string? AppId = null)
+{
+    // A packaged app's shell address is for display, not a filesystem target.
+    public string DisplayPath => Path ?? (AppId == null ? "" : @"shell:AppsFolder\" + AppId);
+}
 
 internal sealed class ProgramSource : IDisposable
 {
-    private sealed record Entry(ProgramHit Hit, string? AppId, long Modified, string[] Keys);
+    private sealed record Entry(ProgramHit Hit, long Modified, string[] Keys);
     private readonly object _gate = new();
     private volatile Entry[] _entries = [];
     private volatile Dictionary<string,string> _shortcuts = new(StringComparer.OrdinalIgnoreCase);
@@ -55,7 +59,7 @@ internal sealed class ProgramSource : IDisposable
                 });
             }
             var hit = new ProgramHit(display, Id(path), path);
-            catalog.Add(path, new Entry(hit, null, file.LastWriteTimeUtc.Ticks, Keys(display, name, stem)));
+            catalog.Add(path, new Entry(hit, file.LastWriteTimeUtc.Ticks, Keys(display, name, stem)));
         }
 
         // Flow Launcher v2.1.4 Program/Win32: prefer Start menu display names to App Paths.
@@ -128,8 +132,8 @@ internal sealed class ProgramSource : IDisposable
                             if (string.IsNullOrEmpty(id) || !id.Contains('!') || id.Contains('\\') || id.Contains(':')) return;
                             string name = entry.Name;
                             if (string.IsNullOrWhiteSpace(name)) return;
-                            var hit = new ProgramHit(name, Id(id), null);
-                            catalog.TryAdd(id, new Entry(hit, id, 0, Keys(name, id.Split('!')[0].Split('_')[0])));
+                            var hit = new ProgramHit(name, Id(id), null, id);
+                            catalog.TryAdd(id, new Entry(hit, 0, Keys(name, id.Split('!')[0].Split('_')[0])));
                         }
                         finally { Marshal.ReleaseComObject(entry); }
                     });
@@ -164,7 +168,7 @@ internal sealed class ProgramSource : IDisposable
         if (entry == null) return false;
         try
         {
-            if (entry.AppId != null) return ProgramShell.Activate(entry.AppId);
+            if (entry.Hit.AppId != null) return ProgramShell.Activate(entry.Hit.AppId);
             if (hit.Path is not { } path || !LocalPath(path) || !FileSources.DirectPath(path)) return false;
             var file = new FileInfo(path);
             if (!file.Exists || file.Attributes.HasFlag(FileAttributes.ReparsePoint) ||

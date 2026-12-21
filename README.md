@@ -8,7 +8,7 @@
 按下 <kbd>Alt</kbd> + <kbd>Space</kbd>，用一个搜索框打开应用、查找文件、计算和翻译。</p>
 
 <p align="center">
-  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.1/Anzu-Setup-0.0.1-x64.exe"><strong>下载 Windows x64 正式版 · 2.51 MiB</strong></a>
+  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.3/Anzu-Setup-0.0.3-x64.exe"><strong>下载 Windows x64 正式版 · 2.52 MiB</strong></a>
   · <a href="https://github.com/fumanix/Anzu/releases">所有版本</a>
   · <a href="docs/anzu-plugins.md">插件指南</a>
   · <a href="packaging/README.md">安装与打包</a>
@@ -27,8 +27,8 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 
 ## 第一次使用
 
-1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v0.0.1) 下载以 `-x64.exe` 结尾的安装包。当前正式版为 **0.0.1**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.1/Anzu-Setup-0.0.1-x64.exe.sha256)，无需导入证书。
-2. 运行向导并授权安装。默认目录为 `C:\Program Files\Anzu`，首次安装可以更改。2.51 MiB 的安装包不含运行时。缺少 x64 .NET 10 桌面运行时时，向导会提示从微软获取。
+1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v0.0.3) 下载以 `-x64.exe` 结尾的安装包。当前正式版为 **0.0.3**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.3/Anzu-Setup-0.0.3-x64.exe.sha256)，无需导入证书。
+2. 运行向导并授权安装。默认目录为 `C:\Program Files\Anzu`，首次安装可以更改。2.52 MiB 的安装包不含运行时。缺少 x64 .NET 10 桌面运行时时，向导会提示从微软获取。
 3. 从开始菜单启动 Anzu，按 **Alt + Space** 唤起。若与其他启动器冲突，从托盘打开偏好设置，在“常规”里重新录制热键。
 
 ## 在搜索框里试一试
@@ -43,7 +43,7 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 | 关闭应用 | `kill 微信` | 按 Ctrl + K 核对进程，再按需请求关闭主窗口 |
 | 查端口占用 | `port 8080` | 查看本机 TCP 监听和 UDP 占用，按 Enter 复制 PID |
 
-应用和进程优先显示图标与快捷方式名称。文件和文件夹在名称下显示路径。常规搜索默认隐藏 EXE、安装包和快捷方式文件，需要时可以输入 `.exe`、`.msi` 等扩展名或直接浏览目录。
+应用、文件和文件夹在名称下显示路径。桌面应用显示程序路径，仅有 Windows 应用标识时显示系统启动地址。按住 Ctrl 或 Shift 可在右侧查看定位或复制提示。常规搜索默认隐藏 EXE、安装包和快捷方式文件，需要时可以输入 `.exe`、`.msi` 等扩展名或直接浏览目录。
 
 ### 常用快捷键
 
@@ -58,7 +58,7 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 
 ## 按需开启插件
 
-在“偏好设置 → 插件扩展”中分别开关翻译、进程管理和端口查询。输入**关键词和空格**才进入插件，单独输入 `fy` 仍按普通关键词搜索。
+在“偏好设置 → 插件”中分别开关翻译、进程管理和端口查询。输入**关键词和空格**才进入插件，单独输入 `fy` 仍按普通关键词搜索。
 
 <details>
 <summary>查看插件设置界面</summary>
@@ -73,11 +73,15 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 
 ## 更新与个人数据
 
-Anzu 通过 [Releases](https://github.com/fumanix/Anzu/releases) **手动覆盖升级**。从托盘退出 Anzu，运行新版安装包，沿用原目录，无需先卸载。应用尚未内置在线更新。
+- **从 0.0.1 或 0.0.2 升级**　先从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/latest) 下载新版安装包。
+- **从 0.0.3 起**　按 `Ctrl + ,` 打开“偏好设置 → 常规”查看版本，点击“检查更新”，或在托盘菜单选择“检查更新”。仅在主动检查时查询 GitHub 正式版。发现新版后，点“下载更新”用浏览器下载。
+- **安装新版**　从托盘退出 Anzu，运行下载的安装包，沿用原目录覆盖安装。无需先卸载，个人设置保留。
+
+![版本与更新](docs/images/preferences.png)
 
 **从预览版升级**　Anzu 从首个正式版 `0.0.1` 起重新编号。此前的 `1.0.0-preview.*` 属于早期预览系列。请以 [GitHub 最新正式版](https://github.com/fumanix/Anzu/releases/latest) 为准。
 
-设置、使用频次和首选项保存在 `%LOCALAPPDATA%\Anzu`。卸载会保留个人配置。如需清除记录或翻译密钥，请在卸载前分别使用“常规 → 清理记录”和“插件扩展 → 翻译设置 → 移除密钥”。
+设置、使用频次和首选项保存在 `%LOCALAPPDATA%\Anzu`。卸载会保留个人配置。如需清除记录或翻译密钥，请在卸载前分别使用“常规 → 清理记录”和“插件 → 翻译设置 → 移除密钥”。
 
 ## 从源码构建
 

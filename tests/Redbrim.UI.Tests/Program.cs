@@ -142,8 +142,20 @@ internal static partial class Program
         text.Text="re";
         await WaitForAsync(()=>rows.Items.Count>0);
         Check(rows.Items.Count>0,"installed apps");
-        Check(rows.Items.Cast<Row>().All(r=>r.Item.Kind==Kind.App && r.Subtitle=="" &&
-            !r.Title.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)), "applications use a single display name");
+        Check(rows.Items.Cast<Row>().All(r=>r.Item.Kind==Kind.App &&
+            (r.Item.Path!=null ? r.Subtitle==r.Item.Path : r.Subtitle==@"shell:AppsFolder\"+r.Item.App!.AppId) &&
+            !r.Title.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)), "app names above launch paths");
+        var packaged=new ProgramHit("Example","app-key",null,"Example_123!App");
+        Check(packaged.DisplayPath==@"shell:AppsFolder\Example_123!App" && packaged.Path==null,
+            "packaged shell address is not a filesystem target");
+        const string exe=@"C:\Program Files\Example\Example.exe";
+        var appRow=new Row(new Hit("example","Example",exe,Kind.App,exe),false){Hint="Alt+1"};
+        appRow.PreviewAppAction(ModifierKeys.Shift);
+        Check(appRow.Subtitle==exe && appRow.Hint=="复制","Shift keeps application path visible");
+        appRow.PreviewAppAction(ModifierKeys.Control);
+        Check(appRow.Subtitle==exe && appRow.Hint=="定位","Ctrl keeps application path visible");
+        appRow.PreviewAppAction(ModifierKeys.None);
+        Check(appRow.Hint=="Alt+1","release restores the row shortcut");
         Check(!FileSources.IncludeSearchResult("ExampleSetup.EXE",false,"Example") &&
             !FileSources.IncludeSearchResult("Example.msi",false,"Example") &&
             !FileSources.IncludeSearchResult("Example.lnk",false,"Example") &&
@@ -159,6 +171,25 @@ internal static partial class Program
         Save(window,"actions");
         KeyDown(Key.Escape);
         Check(text.Text=="re","back to list");
+        if (Environment.GetCommandLineArgs().Contains("--check-app-icons"))
+        {
+            await VerifyApplicationIcons(window, options);
+            options.WindowsSearch=false;
+        }
+        if (Environment.GetCommandLineArgs().Contains("--preview-app-paths"))
+        {
+            foreach (var (query,theme) in new[]{("co","Dark"),("微信","Light")})
+            {
+                options.Theme=theme;
+                options.ApplyTheme();
+                text.Text=query;
+                await WaitForAsync(()=>rows.Items.Count>0 && rows.Items.Cast<Row>().Take(6).All(r=>r.Item.Path==null || r.Icon!=null));
+                await Task.Delay(180);
+                if (rows.Items.Count>0) Save(window,"app-paths-"+theme);
+            }
+            options.Theme="Dark";
+            options.ApplyTheme();
+        }
         options.WindowsSearch=true;
         for (int i=0;i<50;i++) text.Text="unmatched"+i;
         text.Text="(1280+320)/4";
@@ -237,16 +268,16 @@ internal static partial class Program
         var prefs=new PreferencesWindow(new PreferencesModel
         {
             Options=options, SetHotkey=_=>null, SetStartup=v=>{startupState=v;return null;}, GetStartup=()=>startupState, Changed=options.ApplyTheme,
-            ClearHistory=()=>true, TestSearch=()=>{}, DescribeSources=()=>files.DescribeAsync(default)
+            ClearHistory=()=>true, DescribeSources=()=>files.DescribeAsync(default)
         }) { ShowActivated=false };
         Check(prefs.Title=="Anzu 偏好设置" && prefs.Icon!=null,"Anzu preferences identity");
         prefs.Show();
-        for(int i=0;i<5;i++)
+        for(int i=0;i<4;i++)
         {
             prefs.Navigation.SelectedIndex=i;
             await Task.Delay(135);
-            Check(prefs.PageBody.Children.Count>0 && prefs.ActualWidth==780 && prefs.ActualHeight==520,"preferences "+i);
             Save(prefs,"prefs"+i);
+            Check(prefs.PageBody.Children.Count>0 && prefs.ActualWidth==716 && prefs.ActualHeight==446 && prefs.Scroll.ScrollableHeight<1,"preferences "+i+" scroll="+prefs.Scroll.ScrollableHeight);
         }
         prefs.Navigation.SelectedIndex=3;
         await Task.Delay(130);
@@ -258,16 +289,18 @@ internal static partial class Program
         prefs.ShowTranslationSettings();
         await Task.Delay(130);
         Save(prefs,"translation-settings");
+        Check(prefs.Scroll.ScrollableHeight<1,"translation settings fit");
         foreach (var stateToRead in new bool?[]{true,null,false})
         {
             startupState=stateToRead;
             prefs.Navigation.SelectedIndex=1;
             prefs.Navigation.SelectedIndex=0;
             await Task.Delay(110);
-            var startup=Boxes(prefs.PageBody).Single(x=>System.Windows.Automation.AutomationProperties.GetName(x)=="开机静默自启");
+            var startup=Boxes(prefs.PageBody).Single(x=>System.Windows.Automation.AutomationProperties.GetName(x)=="登录时启动");
             Check(startup.IsChecked==startupState && startup.IsEnabled==startupState.HasValue,
                 "startup readback "+(startupState?.ToString()??"unavailable"));
         }
         prefs.Close();
+        await VerifyUpdates(options);
     }
 }
