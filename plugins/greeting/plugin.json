@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "keyword": "hi",
+  "name": "问候语",
+  "type": "copy",
+  "template": "你好，{query}！"
+}

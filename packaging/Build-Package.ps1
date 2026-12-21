@@ -28,16 +28,19 @@ $deps = Get-Content -Raw -LiteralPath "$source\Anzu.deps.json" | ConvertFrom-Jso
 if (!$deps.libraries.Contains("Anzu/$Version")) { throw 'Version mismatch in Anzu.deps.json' }
 $flow = Get-Content -Raw -LiteralPath "$repo\vendor\Flow.Launcher\source.json" | ConvertFrom-Json
 $notices = "$stage\notices"
-New-Item -ItemType Directory -Path "$stage\app",$notices -Force | Out-Null
+New-Item -ItemType Directory -Path "$stage\app\plugins",$notices -Force | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot\README.md" -Destination $stage
 Copy-Item -LiteralPath "$repo\vendor\Flow.Launcher\LICENSE" -Destination "$notices\Flow.Launcher-LICENSE.txt"
 Copy-Item -LiteralPath "$repo\notices\THIRD-PARTY.md" -Destination $notices
 # Only runtime files that belong to the desktop application enter the package.
-foreach ($name in 'Anzu.exe','Anzu.dll','Anzu.Core.dll','Anzu.Plugins.SystemTools.dll','Anzu.Plugins.Translation.dll','Anzu.runtimeconfig.json',
-                  'Anzu.deps.json','Microsoft.Search.Interop.dll','AnzuTray.ico') {
+$plugins = @('Anzu.Plugins.SystemTools.dll','Anzu.Plugins.Translation.dll')
+$appFiles = @('Anzu.exe','Anzu.dll','Anzu.Core.dll','Anzu.runtimeconfig.json',
+              'Anzu.deps.json','Microsoft.Search.Interop.dll','AnzuTray.ico')
+foreach ($name in $appFiles + $plugins) {
     $inputFile = Get-Item -LiteralPath "$source\$name"
     if ($inputFile.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Link: $name" }
-    [IO.File]::Copy($inputFile.FullName,"$stage\app\$name")
+    $target = if ($name -in $plugins) { "$stage\app\plugins" } else { "$stage\app" }
+    [IO.File]::Copy($inputFile.FullName,"$target\$name")
 }
 $missing = [Collections.Generic.List[string]]::new()
 function Copy-Notices($key,$cache,$licenseFile) {

@@ -18,6 +18,7 @@ internal sealed class Options
     public bool Calculator { get; set; } = true;
     public bool Everything { get; set; }
     public HashSet<string> DisabledPlugins { get; set; } = new();
+    public Dictionary<string,string> EnabledExternalPlugins { get; set; } = new();
     public bool AutoTranslate { get; set; }
 
     public void ApplyTheme()
@@ -74,6 +75,7 @@ internal static class LocalStore
             if (data is Options options)
             {
                 options.DisabledPlugins ??= new();
+                options.EnabledExternalPlugins ??= new();
                 options.Hotkey ??= "";
                 if (options.Theme is not ("Dark" or "Light" or "System")) options.Theme = "Dark";
                 if (options.Accent is not ("Blue" or "Crimson")) options.Accent = "Blue";

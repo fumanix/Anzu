@@ -1,6 +1,6 @@
 # Anzu 命令插件
 
-在“偏好设置 → 插件”分别管理三个命令。按 Alt + Space 唤起搜索框，输入关键词和空格才进入插件。单独输入 `fy`、`kill`、`port` 仍是普通搜索。Ctrl + K 打开当前结果的操作菜单。
+按 Ctrl + 逗号，进入“偏好设置 → 插件”管理内置命令与外部插件。按 Alt + Space 唤起搜索框，输入关键词和空格才进入插件。单独输入 `fy`、`kill`、`port` 仍是普通搜索。Ctrl + K 打开当前结果的操作菜单。
 
 | 输入 | 默认操作 | 其他操作 |
 | --- | --- | --- |
@@ -25,9 +25,62 @@
 
 只管理当前用户、当前会话内符合权限要求的普通进程。执行前复核进程身份、创建时间和路径，从端口结果发起时还会复核端口归属。不会自动提权，也不会递归结束进程树。关闭进程管理时，端口查询保留只读和复制功能。
 
-## 插件安装位置
+## 安装第三方插件
 
-在 Anzu 安装目录中可以找到与 `Anzu.exe` 并列的两个插件库。默认路径是 `C:\Program Files\Anzu\`，自定义安装时以实际安装目录为准。
+Anzu 0.0.4 支持两种外部插件，网站搜索和文本复制。无需编译，也无需管理员权限。
+
+1. 打开“偏好设置 → 插件”，点击“打开插件目录”。默认位置是 `%LOCALAPPDATA%\Anzu\plugins`。
+2. 解压第三方插件包，检查 `plugin.json` 中的目标网址或复制内容。将包含该文件的**整个文件夹**放入插件目录。不要把 ZIP 或单独的 JSON 直接放在根目录。
+3. 点击“刷新”，核对名称、关键词和域名后打开开关。安装和刷新都不会执行插件动作。
+4. 按 Alt + Space，输入关键词、空格和内容。按 Enter 复制文字或确认在浏览器中搜索。
+
+**第一次试用**　点击“添加示例”即可在本机创建下列两个文件夹，无需联网。已有同名目录会跳过。也可以[下载模板 ZIP](https://github.com/fumanix/Anzu/releases/download/v0.0.4/Anzu-Plugin-Templates-0.0.4.zip)，将其中两个文件夹直接解压到插件目录。
+
+```text
+%LOCALAPPDATA%\Anzu\plugins\
+├── github\plugin.json
+└── greeting\plugin.json
+```
+
+![内置和外部插件](images/plugins.png)
+
+| 示例 | 开启后输入 | 按 Enter |
+| --- | --- | --- |
+| [GitHub 搜索](../plugins/github/plugin.json) | `gh Anzu` | 确认后用浏览器在 github.com 搜索 Anzu |
+| [问候语](../plugins/greeting/plugin.json) | `hi 小明` | 将“你好，小明！”复制到剪贴板 |
+
+**更新与移除**　替换或编辑配置后点击“刷新”，内容改变时需要重新开启。关闭开关可暂时停用。移除时只需删除对应的插件文件夹并刷新。重新启动时也会读取插件目录。覆盖安装或卸载 Anzu 均保留个人插件目录。
+
+## 定义外部插件
+
+复制一个示例文件夹，换一个未占用的关键词，使用 UTF-8 保存 `plugin.json`。每个插件占用一个一级目录和一个关键词。分享时将该文件夹打包为 ZIP，解压后直接得到 `目录名/plugin.json`。
+
+```json
+{
+  "schema": 1,
+  "keyword": "gh",
+  "name": "GitHub 搜索",
+  "type": "search",
+  "template": "https://github.com/search?q={query}"
+}
+```
+
+| 必填字段 | 规则 |
+| --- | --- |
+| `schema` | 数字 `1` |
+| `keyword` | 1 至 10 个小写英文字母，不占用内置的 `fy`、`kill`、`port`，不与其他外部插件重复 |
+| `name` | 显示名称，最多 32 个字符 |
+| `type` | `search` 用于网站搜索，`copy` 用于复制文本 |
+| `template` | 最长 2048 个字符，`{query}` 表示关键词后输入的内容 |
+
+- `search` 使用默认端口的 HTTPS 域名，`{query}` 在问号后的查询参数中出现一次。程序会编码用户输入，并在打开浏览器前显示目标域名供确认。网址可能保留在浏览器历史中。
+- `copy` 可使用一次 `{query}`，如 `"template": "你好，{query}！"`。省略占位符可定义固定文本，输入关键词和空格即可使用。粘贴前请核对内容。
+- 只读取以上五个字段，未知或重复字段会导致加载失败。每份配置最多 16 KiB，支持至多 64 个一级目录。不要使用目录链接。关键词冲突时保留内置命令，重复的外部命令均不加载。按页面提示修正后刷新。
+- 不加载第三方 DLL，不运行 EXE、脚本或命令行。请勿将密码和密钥写入模板。
+
+## 内置插件安装位置
+
+内置插件随应用更新，默认安装在 `C:\Program Files\Anzu\plugins\`。自定义安装时以实际安装目录下的 `plugins` 为准。
 
 | 文件 | 命令 | 源码 |
 | --- | --- | --- |
@@ -45,9 +98,9 @@
 - [AppPlugins](../src/Redbrim.App/AppPlugins.cs) 注册工厂和允许访问的网页域名。[LauncherPlugins](../src/Redbrim.App/LauncherPlugins.cs) 处理结果、快捷键、剪贴板及确认。[PluginPreferences](../src/Redbrim.App/PluginPreferences.cs) 由注册信息生成开关。
 - [翻译](../src/Anzu.Plugins.Translation/TranslationPlugin.cs) 和 [本机工具](../src/Anzu.Plugins.SystemTools/ProcessPlugin.cs) 各自实现业务逻辑。端口插件复用进程操作及权限检查。
 
-插件在宿主进程内执行，超时和取消依赖插件配合，无法隔离恶意代码或原生崩溃。当前仅支持随应用构建的可信插件，不扫描用户可写目录，不执行外部脚本。
+内置插件在宿主进程内执行，超时和取消依赖插件配合。外部插件由宿主按 [ExternalPlugin](../src/Redbrim.App/ExternalPlugin.cs) 解析配置并生成动作。用户目录不参与程序集解析。
 
-### 新增命令
+### 向源码新增内置命令
 
 1. 实现 ICommandPlugin，响应 CancellationToken，查询只返回可选动作。高风险动作提供确认信息，首个动作须为安全默认项。
 2. 在 AppPlugins 注册唯一关键词、名称、示例和工厂。新增程序集时同步更新项目引用、解决方案、构建和签名清单。

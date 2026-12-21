@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "keyword": "gh",
+  "name": "GitHub 搜索",
+  "type": "search",
+  "template": "https://github.com/search?q={query}"
+}

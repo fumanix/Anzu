@@ -8,7 +8,7 @@
 按下 <kbd>Alt</kbd> + <kbd>Space</kbd>，用一个搜索框打开应用、查找文件、计算和翻译。</p>
 
 <p align="center">
-  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.3/Anzu-Setup-0.0.3-x64.exe"><strong>下载 Windows x64 正式版 · 2.52 MiB</strong></a>
+  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.4/Anzu-Setup-0.0.4-x64.exe"><strong>下载 Windows x64 正式版 · 2.52 MiB</strong></a>
   · <a href="https://github.com/fumanix/Anzu/releases">所有版本</a>
   · <a href="docs/anzu-plugins.md">插件指南</a>
   · <a href="packaging/README.md">安装与打包</a>
@@ -27,7 +27,7 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 
 ## 第一次使用
 
-1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v0.0.3) 下载以 `-x64.exe` 结尾的安装包。当前正式版为 **0.0.3**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.3/Anzu-Setup-0.0.3-x64.exe.sha256)，无需导入证书。
+1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v0.0.4) 下载以 `-x64.exe` 结尾的安装包。当前正式版为 **0.0.4**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.4/Anzu-Setup-0.0.4-x64.exe.sha256)，无需导入证书。
 2. 运行向导并授权安装。默认目录为 `C:\Program Files\Anzu`，首次安装可以更改。2.52 MiB 的安装包不含运行时。缺少 x64 .NET 10 桌面运行时时，向导会提示从微软获取。
 3. 从开始菜单启动 Anzu，按 **Alt + Space** 唤起。若与其他启动器冲突，从托盘打开偏好设置，在“常规”里重新录制热键。
 
@@ -60,10 +60,14 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 
 在“偏好设置 → 插件”中分别开关翻译、进程管理和端口查询。输入**关键词和空格**才进入插件，单独输入 `fy` 仍按普通关键词搜索。
 
+**试用外部插件**　进入“插件 → 添加示例”，打开开关。输入 `gh Anzu` 搜索 GitHub，或输入 `hi 小明` 按 Enter 复制问候语。
+
+**安装第三方插件**　点“打开插件目录”，将含 `plugin.json` 的文件夹放入，点“刷新”并开启。外部插件支持网站搜索和文本复制。可下载[示例模板](https://github.com/fumanix/Anzu/releases/download/v0.0.4/Anzu-Plugin-Templates-0.0.4.zip)或查看[配置说明](docs/anzu-plugins.md)。
+
 <details>
 <summary>查看插件设置界面</summary>
 
-![三个独立的命令开关与翻译设置](docs/images/plugins.png)
+![内置插件与外部插件设置](docs/images/plugins.png)
 
 </details>
 
@@ -103,7 +107,7 @@ dotnet test tests/Redbrim.Core.Tests -c Release --no-build
 | [翻译插件](src/Anzu.Plugins.Translation) · [本机工具](src/Anzu.Plugins.SystemTools) | 翻译服务、进程管理和端口查询 |
 | [测试](tests) · [打包脚本](packaging) | 核心测试、WPF 界面检查、安装器和开发签名 |
 
-随应用发布的插件按需创建，在宿主进程内运行。当前不加载用户目录中的任意 DLL。扩展方式见[插件开发说明](docs/anzu-plugins.md)。
+内置插件位于安装目录下的 `plugins`，随应用升级。外部插件位于 `%LOCALAPPDATA%\Anzu\plugins`，按用户独立保存，覆盖升级保留。Anzu 仅读取外部插件的 JSON 配置，不执行第三方 DLL、EXE 或脚本。见[插件开发说明](docs/anzu-plugins.md)。
 
 ## 致谢与第三方声明
 

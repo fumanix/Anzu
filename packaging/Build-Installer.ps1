@@ -17,8 +17,9 @@ if ($release.auditOnly -ne $false -or $release.issues.Count) { throw 'Unverified
 $version = $release.version
 if ($version -notmatch '^\d+\.\d+\.\d+(-preview\.\d+)?$') { throw 'Unexpected version' }
 $manifest = Get-Content -Raw -LiteralPath "$folder\manifest.json" | ConvertFrom-Json -AsHashtable
-$required = @('README.md','release.json','app\Anzu.exe','app\Anzu.dll',
-    'app\Anzu.Core.dll','app\Anzu.Plugins.SystemTools.dll','app\Anzu.Plugins.Translation.dll','app\Anzu.deps.json','app\Anzu.runtimeconfig.json',
+$signedFiles = @('app\Anzu.exe','app\Anzu.dll','app\Anzu.Core.dll',
+    'app\plugins\Anzu.Plugins.SystemTools.dll','app\plugins\Anzu.Plugins.Translation.dll')
+$required = $signedFiles + @('README.md','release.json','app\Anzu.deps.json','app\Anzu.runtimeconfig.json',
     'app\AnzuTray.ico','app\Microsoft.Search.Interop.dll','notices\THIRD-PARTY.md',
     'notices\Flow.Launcher-LICENSE.txt',"notices\sbom-$version.cdx.json",
     'notices\tlbimp-Microsoft.Search.Interop\1.0.0\LICENSE.txt','notices\ToolGood.Words.Pinyin\3.1.0.3\LICENSE')
@@ -41,8 +42,8 @@ $base = "Anzu-Setup-$version-x64"
 $signOptions = @()
 $signScript = Join-Path $PSScriptRoot 'Sign-DevelopmentFile.ps1'
 if ($DevelopmentThumbprint) {
-    foreach ($appFile in 'Anzu.exe','Anzu.dll','Anzu.Core.dll','Anzu.Plugins.SystemTools.dll','Anzu.Plugins.Translation.dll') {
-        & $signScript -Path "$folder\app\$appFile" -Thumbprint $DevelopmentThumbprint -VerifyOnly
+    foreach ($appFile in $signedFiles) {
+        & $signScript -Path "$folder\$appFile" -Thumbprint $DevelopmentThumbprint -VerifyOnly
     }
     if ($version -like '*-preview.*') { $base += '-dev' }
     # Inno calls the same checked signing step for Setup, temporary copies and Uninstall.

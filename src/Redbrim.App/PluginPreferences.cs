@@ -1,3 +1,6 @@
+using Anzu.Plugins;
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -10,15 +13,57 @@ internal partial class PreferencesWindow
     private AppPlugins? fallbackPlugins;
     private AppPlugins Extensions => model.Plugins ?? (fallbackPlugins ??= new AppPlugins(Settings));
 
-    private void PluginPage()
+    private void RedrawPlugins(string? feedback=null)
+    {
+        PageBody.Children.Clear();
+        Scroll.ScrollToTop();
+        PluginPage(feedback);
+    }
+
+    private void RefreshPlugins(bool examples=false)
+    {
+        var message="";
+        if (examples)
+        {
+            try
+            {
+                int added=Extensions.AddExamples();
+                message=added==0 ? "同名目录已存在，未覆盖原文件。" : $"已添加 {added} 个示例，请开启后使用。";
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                message="未能添加全部示例，请检查目录权限。";
+            }
+        }
+        if (Extensions.Reload()) model.Changed();
+        if (!examples && Extensions.Issues.Count==0)
+            message=Extensions.External.Count==0 ? "未发现插件，请检查目录层级后刷新。" : $"已刷新，发现 {Extensions.External.Count} 个插件。新插件和改动过的插件需重新开启。";
+        RedrawPlugins(message);
+    }
+
+    private void OpenPluginFolder()
+    {
+        try
+        {
+            var folder=Directory.CreateDirectory(Extensions.PluginFolder);
+            if (folder.Attributes.HasFlag(FileAttributes.ReparsePoint)) throw new IOException();
+            using var explorer=Process.Start(new ProcessStartInfo(folder.FullName) { UseShellExecute=true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(this,"无法打开插件目录，请检查目录权限。\n"+Extensions.PluginFolder,"Anzu");
+        }
+    }
+
+    private void PluginPage(string? feedback=null)
     {
         var slots=Extensions.Registry.Slots;
-        Group(slots.Select(slot =>
+        bool IsExternal(PluginSlot slot)=>Extensions.External.ContainsKey(slot.Keyword);
+        DockPanel Entry(PluginSlot slot)
         {
             var toggle=Toggle(slot.Name,Extensions.Registry.IsEnabled(slot),(_,value)=>
             {
-                if (value) Settings.DisabledPlugins.Remove(slot.Keyword);
-                else Settings.DisabledPlugins.Add(slot.Keyword);
+                Extensions.SetEnabled(slot,value);
                 model.Changed();
             });
             var name=LabelText(slot.Keyword,14);
@@ -26,17 +71,42 @@ internal partial class PreferencesWindow
             name.FontWeight=FontWeights.SemiBold;
             name.HorizontalAlignment=HorizontalAlignment.Center;
             name.SetResourceReference(ForegroundProperty,"LinkCaretBrush");
-            var badge=new Border { Child=name, Width=51, Height=28, CornerRadius=new CornerRadius(6),
+            var badge=new Border { Child=name, Width=Math.Max(51,slot.Keyword.Length*9+12), Height=28, CornerRadius=new CornerRadius(6),
                 VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(14,0,0,0) };
             badge.SetResourceReference(BackgroundProperty,"PrefsControlBrush");
             var line=new DockPanel();
             line.Children.Add(badge);
-            line.Children.Add(Row(slot.Name,slot.Example,toggle));
+            var row=Row(slot.Name,slot.Example,toggle);
+            row.Margin=new Thickness(15,4,15,4);
+            line.Children.Add(row);
             return line;
-        }).ToArray());
-        Heading("翻译");
-        Group(Row("Azure Translator","",
-            CommandButton("翻译设置",ShowTranslationSettings)));
+        }
+        void Section(string title, bool first, params Button[] actions)
+        {
+            var header=new DockPanel { Margin=new Thickness(1,first ? 0 : 10,0,8) };
+            var tools=new StackPanel { Orientation=Orientation.Horizontal };
+            DockPanel.SetDock(tools,Dock.Right);
+            foreach (var button in actions)
+            {
+                button.Margin=new Thickness(8,0,0,0);
+                tools.Children.Add(button);
+            }
+            header.Children.Add(tools);
+            var caption=LabelText(title,18);
+            caption.FontWeight=FontWeights.SemiBold;
+            header.Children.Add(caption);
+            PageBody.Children.Add(header);
+        }
+        Section("内置插件",true,CommandButton("翻译设置",ShowTranslationSettings));
+        Group(slots.Where(s=>!IsExternal(s)).Select(Entry).ToArray());
+        Section("外部插件",false,CommandButton("添加示例",()=>RefreshPlugins(true)),
+            CommandButton("打开插件目录",OpenPluginFolder),CommandButton("刷新",()=>RefreshPlugins()));
+        if (!string.IsNullOrEmpty(feedback)) PageBody.Children.Add(Note(feedback));
+        foreach (var issue in Extensions.Issues) PageBody.Children.Add(Note(issue));
+        if (Extensions.External.Count==0 && Extensions.Issues.Count==0)
+            PageBody.Children.Add(Note("将含 plugin.json 的文件夹放入插件目录，刷新后开启。"));
+        if (Extensions.External.Count>0)
+            Group(slots.Where(IsExternal).OrderBy(s=>s.Keyword).Select(Entry).ToArray());
     }
 
     internal void ShowTranslationSettings()
@@ -45,15 +115,7 @@ internal partial class PreferencesWindow
         Scroll.ScrollToTop();
         PageBody.Children.Clear();
         var header=new DockPanel { Margin=new Thickness(0,0,0,12) };
-        var back=CommandButton("‹  插件",()=>
-        {
-            PageBody.Children.Clear();
-            var label=LabelText("插件",22);
-            label.FontWeight=FontWeights.SemiBold;
-            label.Margin=new Thickness(0,0,0,14);
-            PageBody.Children.Add(label);
-            PluginPage();
-        });
+        var back=CommandButton("‹  插件",()=>RedrawPlugins());
         back.Margin=new Thickness(0,0,14,0);
         header.Children.Add(back);
         var title=LabelText("Azure 翻译设置",21);

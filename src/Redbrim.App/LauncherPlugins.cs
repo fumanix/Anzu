@@ -77,7 +77,7 @@ internal partial class LauncherWindow
         }
         if (action.Web is {} url)
         {
-            if (url.Scheme!=Uri.UriSchemeHttps || !plugins.AllowsWeb(slot,url.Host) || !url.IsDefaultPort ||
+            if (url.Scheme!=Uri.UriSchemeHttps || !plugins.AllowsWeb(slot,url.IdnHost) || !url.IsDefaultPort ||
                 url.UserInfo.Length!=0) throw new InvalidOperationException();
             using var browser=Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute=true });
             Dismiss();

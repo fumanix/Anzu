@@ -255,15 +255,6 @@ internal static partial class Program
         if (!FileSources.IsEverythingRunning())
             Check(fallback.FellBack,"Everything absent, Windows Search fallback");
         options.Theme="Dark"; options.Accent="Blue"; options.Hotkey="Alt+Space"; options.Apps=true; options.ApplyTheme();
-        static IEnumerable<CheckBox> Boxes(DependencyObject parent)
-        {
-            for (int i=0;i<VisualTreeHelper.GetChildrenCount(parent);i++)
-            {
-                var child=VisualTreeHelper.GetChild(parent,i);
-                if (child is CheckBox box) yield return box;
-                foreach (var nested in Boxes(child)) yield return nested;
-            }
-        }
         bool? startupState=false;
         var prefs=new PreferencesWindow(new PreferencesModel
         {
@@ -281,8 +272,8 @@ internal static partial class Program
         }
         prefs.Navigation.SelectedIndex=3;
         await Task.Delay(130);
-        Check(Boxes(prefs.PageBody).Count()==3,"independent plugin toggles");
-        var translation=Boxes(prefs.PageBody).Single(x=>System.Windows.Automation.AutomationProperties.GetName(x)=="快速翻译");
+        Check(Descendants<CheckBox>(prefs.PageBody).Count()==3,"independent plugin toggles");
+        var translation=Descendants<CheckBox>(prefs.PageBody).Single(x=>System.Windows.Automation.AutomationProperties.GetName(x)=="快速翻译");
         translation.IsChecked=false;
         translation.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Check(options.DisabledPlugins.SetEquals(["fy"]),"translation toggle isolated");
@@ -296,11 +287,12 @@ internal static partial class Program
             prefs.Navigation.SelectedIndex=1;
             prefs.Navigation.SelectedIndex=0;
             await Task.Delay(110);
-            var startup=Boxes(prefs.PageBody).Single(x=>System.Windows.Automation.AutomationProperties.GetName(x)=="登录时启动");
+            var startup=Descendants<CheckBox>(prefs.PageBody).Single(x=>System.Windows.Automation.AutomationProperties.GetName(x)=="登录时启动");
             Check(startup.IsChecked==startupState && startup.IsEnabled==startupState.HasValue,
                 "startup readback "+(startupState?.ToString()??"unavailable"));
         }
         prefs.Close();
         await VerifyUpdates(options);
+        await VerifyExternalPlugins();
     }
 }

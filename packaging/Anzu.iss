@@ -43,6 +43,8 @@ Name: "{app}"; Flags: uninsalwaysuninstall
 
 [Files]
 Source: "{#Stage}\app\*"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Stage}\app\plugins\Anzu.Plugins.SystemTools.dll"; DestDir: "{app}\plugins"; Flags: ignoreversion
+Source: "{#Stage}\app\plugins\Anzu.Plugins.Translation.dll"; DestDir: "{app}\plugins"; Flags: ignoreversion
 Source: "{#Stage}\notices\*"; DestDir: "{app}\notices"; Flags: ignoreversion recursesubdirs
 Source: "{#Stage}\release.json"; DestDir: "{app}"; Flags: ignoreversion
 
@@ -59,6 +61,8 @@ const
   RuntimeUrl = 'https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.exe';
   RuntimeHash = 'cb64d47d25e65b95d9a33acacabc8742bf432db2cc687e0642765566fc3a3fd3';
   RuntimeFile = 'windowsdesktop-runtime-10.0.16-win-x64.exe';
+  SystemToolsFile = 'Anzu.Plugins.SystemTools.dll';
+  TranslationFile = 'Anzu.Plugins.Translation.dll';
 
 type
   { SECURITY_ATTRIBUTES layout for the x86 setup process }
@@ -146,9 +150,22 @@ begin
       WizardForm.WelcomeLabel2.Caption;
 end;
 
+function SafePluginPath(Path: String; IsDirectory: Boolean): Boolean;
+var
+  Attr: Cardinal;
+begin
+  Attr := AttributesOf(Path);
+  if Attr = $FFFFFFFF then begin
+    { Only missing files and paths are safe to create. }
+    Result := (DLLGetLastError = 2) or (DLLGetLastError = 3);
+    Exit;
+  end;
+  Result := ((Attr and $400) = 0) and (((Attr and $10) <> 0) = IsDirectory);
+end;
+
 function CheckDestination(Dir: String): String;
 var
-  Parent, Part: String;
+  Parent, Part, Plugins: String;
   I: Integer;
   Flags: Cardinal;
 begin
@@ -179,6 +196,15 @@ begin
   end;
   if (PreviousDir = '') and (Dir <> CreatedDir) and (DirExists(Dir) or FileExists(Dir)) then begin
     Result := '该目录已存在。请选择一个新的程序目录，以免覆盖已有文件。';
+    Exit;
+  end;
+  Plugins := AddBackslash(Dir)+'plugins';
+  if not SafePluginPath(Plugins,True) or
+     not SafePluginPath(AddBackslash(Plugins)+SystemToolsFile,False) or
+     not SafePluginPath(AddBackslash(Plugins)+TranslationFile,False) or
+     not SafePluginPath(AddBackslash(Dir)+SystemToolsFile,False) or
+     not SafePluginPath(AddBackslash(Dir)+TranslationFile,False) then begin
+    Result := '插件目录或内置插件路径异常。请检查目录链接和文件类型。';
     Exit;
   end;
   Result := '';
@@ -271,4 +297,23 @@ begin
   if ((PreviousDir = '') and (Dir <> CreatedDir)) or not DirExists(Dir) then
     if not CreateProtectedDir(Dir) then
       Result := '无法创建受保护的安装文件夹，请检查目录权限或使用默认位置。';
+end;
+
+procedure RemoveLegacyPlugin(Name: String);
+var
+  Path: String;
+begin
+  Path := AddBackslash(PreviousDir)+Name;
+  if SafePluginPath(Path,False) and FileExists(Path) then
+    if not DeleteFile(Path) then Log('Could not remove legacy plugin: '+Path);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  { Keep the previous installation usable if copying the new files fails. }
+  if (CurStep = ssPostInstall) and (PreviousDir <> '') and
+     (CheckDestination(WizardDirValue) = '') then begin
+    RemoveLegacyPlugin(SystemToolsFile);
+    RemoveLegacyPlugin(TranslationFile);
+  end;
 end;

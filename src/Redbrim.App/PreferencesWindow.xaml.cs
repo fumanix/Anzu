@@ -103,7 +103,7 @@ internal partial class PreferencesWindow : Window
         var title = LabelText(Titles[index], 22);
         title.FontWeight = FontWeights.SemiBold;
         title.Margin = new Thickness(0, 0, 0, 14);
-        PageBody.Children.Add(title);
+        if (index!=3) PageBody.Children.Add(title);
         switch (index)
         {
             case 0: General(); break;
