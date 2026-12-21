@@ -25,6 +25,17 @@
 
 只管理当前用户、当前会话内符合权限要求的普通进程。执行前复核进程身份、创建时间和路径，从端口结果发起时还会复核端口归属。不会自动提权，也不会递归结束进程树。关闭进程管理时，端口查询保留只读和复制功能。
 
+## 插件安装位置
+
+在 Anzu 安装目录中可以找到与 `Anzu.exe` 并列的两个插件库。默认路径是 `C:\Program Files\Anzu\`，自定义安装时以实际安装目录为准。
+
+| 文件 | 命令 | 源码 |
+| --- | --- | --- |
+| `Anzu.Plugins.Translation.dll` | `fy` | [翻译](../src/Anzu.Plugins.Translation) |
+| `Anzu.Plugins.SystemTools.dll` | `kill`、`port` | [本机工具](../src/Anzu.Plugins.SystemTools) |
+
+通过“偏好设置 → 插件扩展”启停各个命令。插件随整包更新。把其他 DLL 复制到安装目录不会自动注册插件。
+
 ## 开发说明
 
 参考 [DeepSeek Harness](https://www.deepseek.com/harness/zh/) 的扩展思路，Anzu 采用显式注册和按需创建。三个命令共用两份随应用签名发布的插件库，翻译单独一份，进程和端口共用一份。基础应用搜索、文件浏览和计算仍走已有路径。运行不依赖 DeepSeek 服务。

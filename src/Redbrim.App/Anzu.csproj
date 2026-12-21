@@ -17,7 +17,6 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <OutputPath>bin\$(Configuration)\</OutputPath>
     <Product>Anzu</Product>
-    <Version>1.0.0-preview.8</Version>
     <AssemblyTitle>Anzu</AssemblyTitle>
     <Company>Anzu</Company>
     <Description>Anzu - Fast Keyboard Launcher for Windows (based on Flow Launcher MIT)</Description>

@@ -44,7 +44,7 @@ if ($DevelopmentThumbprint) {
     foreach ($appFile in 'Anzu.exe','Anzu.dll','Anzu.Core.dll','Anzu.Plugins.SystemTools.dll','Anzu.Plugins.Translation.dll') {
         & $signScript -Path "$folder\app\$appFile" -Thumbprint $DevelopmentThumbprint -VerifyOnly
     }
-    $base += '-dev'
+    if ($version -like '*-preview.*') { $base += '-dev' }
     # Inno calls the same checked signing step for Setup, temporary copies and Uninstall.
     $command = '$q{0}$q -NoProfile -NonInteractive -File $q{1}$q -Thumbprint {2} -Path $f' -f
         "$PSHOME\pwsh.exe".Replace('$','$$'), $signScript.Replace('$','$$'), $DevelopmentThumbprint
@@ -52,7 +52,8 @@ if ($DevelopmentThumbprint) {
 } elseif ((Get-AuthenticodeSignature -LiteralPath "$folder\app\Anzu.exe").SignerCertificate.Subject -eq 'CN=Anzu Development Only') {
     throw 'A development stage must use -DevelopmentThumbprint.'
 }
-& $compilerPath --quiet --no-ide-signtools @signOptions "--output-dir=$out" "--output-filename=$base" "--define=Stage=$folder" "--define=AppVer=$version" "$PSScriptRoot\Anzu.iss"
+$fileVersion = $version.Split('-')[0]
+& $compilerPath --quiet --no-ide-signtools @signOptions "--output-dir=$out" "--output-filename=$base" "--define=Stage=$folder" "--define=AppVer=$version" "--define=FileVer=$fileVersion" "$PSScriptRoot\Anzu.iss"
 if ($LASTEXITCODE) { throw 'Installer compilation failed' }
 $exe = "$out\$base.exe"
 if ($DevelopmentThumbprint) {

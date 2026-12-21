@@ -7,11 +7,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $app = "$repo\src\Redbrim.App"
-$version = ([xml](Get-Content -Raw -LiteralPath "$app\Anzu.csproj")).Project.PropertyGroup.Version
+$version = ([xml](Get-Content -Raw -LiteralPath "$repo\src\Directory.Build.props")).Project.PropertyGroup.Version
+if ($version -notmatch '^\d+\.\d+\.\d+(-preview\.\d+)?$') { throw 'Unexpected version' }
 if (!$Thumbprint) { $Thumbprint = & "$PSScriptRoot\New-DevelopmentCertificate.ps1" }
 $dir = (New-Item -ItemType Directory -Force -Path $OutputDir).FullName
 $stage = Join-Path $dir "Anzu-$version-win-x64"
-if ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath "$dir\Anzu-Setup-$version-x64-dev.exe")) {
+if ((Test-Path -LiteralPath $stage) -or (Test-Path -Path "$dir\Anzu-Setup-$version-x64*.exe")) {
     throw 'Select a fresh -OutputDir for a new development build.'
 }
 $publish = Join-Path "$app\bin" ("sign-" + [guid]::NewGuid().ToString('N'))

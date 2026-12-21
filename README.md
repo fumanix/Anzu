@@ -8,7 +8,7 @@
 按下 <kbd>Alt</kbd> + <kbd>Space</kbd>，用一个搜索框打开应用、查找文件、计算和翻译。</p>
 
 <p align="center">
-  <a href="https://github.com/fumanix/Anzu/releases/download/v1.0.0-preview.8/Anzu-Setup-1.0.0-preview.8-x64-dev.exe"><strong>下载 Windows x64 预览版 · 2.51 MiB</strong></a>
+  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.1/Anzu-Setup-0.0.1-x64.exe"><strong>下载 Windows x64 正式版 · 2.51 MiB</strong></a>
   · <a href="https://github.com/fumanix/Anzu/releases">所有版本</a>
   · <a href="docs/anzu-plugins.md">插件指南</a>
   · <a href="packaging/README.md">安装与打包</a>
@@ -27,7 +27,7 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 
 ## 第一次使用
 
-1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v1.0.0-preview.8) 下载以 `-x64-dev.exe` 结尾的安装包。当前版本为 **1.0.0-preview.8**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v1.0.0-preview.8/Anzu-Setup-1.0.0-preview.8-x64-dev.exe.sha256)，无需导入证书。
+1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v0.0.1) 下载以 `-x64.exe` 结尾的安装包。当前正式版为 **0.0.1**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.1/Anzu-Setup-0.0.1-x64.exe.sha256)，无需导入证书。
 2. 运行向导并授权安装。默认目录为 `C:\Program Files\Anzu`，首次安装可以更改。2.51 MiB 的安装包不含运行时。缺少 x64 .NET 10 桌面运行时时，向导会提示从微软获取。
 3. 从开始菜单启动 Anzu，按 **Alt + Space** 唤起。若与其他启动器冲突，从托盘打开偏好设置，在“常规”里重新录制热键。
 
@@ -73,7 +73,9 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 
 ## 更新与个人数据
 
-当前预览版通过 [Releases](https://github.com/fumanix/Anzu/releases) **手动覆盖升级**。从托盘退出 Anzu，运行新版安装包，沿用原目录，无需先卸载。应用尚未内置在线更新。
+Anzu 通过 [Releases](https://github.com/fumanix/Anzu/releases) **手动覆盖升级**。从托盘退出 Anzu，运行新版安装包，沿用原目录，无需先卸载。应用尚未内置在线更新。
+
+**从预览版升级**　Anzu 从首个正式版 `0.0.1` 起重新编号。此前的 `1.0.0-preview.*` 属于早期预览系列。请以 [GitHub 最新正式版](https://github.com/fumanix/Anzu/releases/latest) 为准。
 
 设置、使用频次和首选项保存在 `%LOCALAPPDATA%\Anzu`。卸载会保留个人配置。如需清除记录或翻译密钥，请在卸载前分别使用“常规 → 清理记录”和“插件扩展 → 翻译设置 → 移除密钥”。
 

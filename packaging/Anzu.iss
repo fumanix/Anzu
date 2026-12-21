@@ -2,11 +2,14 @@
 AppId=Anzu.Desktop
 AppName=Anzu
 AppVersion={#AppVer}
+VersionInfoVersion={#FileVer}
+VersionInfoTextVersion={#AppVer}
+VersionInfoProductTextVersion={#AppVer}
 AppPublisher=Anzu
 #ifdef DevelopmentSigning
 SignTool=AnzuDev
 SignedUninstaller=yes
-AppVerName=Anzu {#AppVer}（开发自签版）
+AppVerName=Anzu {#AppVer}（自签名）
 #endif
 ; The small x86 wizard runs in 64-bit install mode and installs the x64 application.
 SetupArchitecture=x86

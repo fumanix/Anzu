@@ -1,8 +1,10 @@
 # Anzu Windows 安装说明
 
-双击 Anzu-Setup-1.0.0-preview.8-x64-dev.exe，按 Windows 提示授权安装。向导默认选择系统的 64 位 Program Files 下的 Anzu 文件夹。可点“浏览”改到本机固定磁盘上的新目录，例如 D:\Apps\Anzu。请使用管理员管理的父目录。开始菜单会创建快捷方式，桌面图标可选。应用本身不主动提权。
+双击 Anzu-Setup-0.0.1-x64.exe，按 Windows 提示授权安装。向导默认选择系统的 64 位 Program Files 下的 Anzu 文件夹。可点“浏览”改到本机固定磁盘上的新目录，例如 D:\Apps\Anzu。请使用管理员管理的父目录。开始菜单会创建快捷方式，桌面图标可选。应用本身不主动提权。
 
-如果没有系统级 x64 .NET 10 桌面运行时，向导将在安装前提示联网，从微软获取约 57.2 MiB 的运行时并校验 SHA-256。离线电脑请先从微软安装相应的桌面运行时。文件名以 -dev.exe 结尾的包使用开发自签名，Windows 可能提示未知发布者。请从可信来源获取并核对 SHA-256。
+如果没有系统级 x64 .NET 10 桌面运行时，向导将在安装前提示联网，从微软获取约 57.2 MiB 的运行时并校验 SHA-256。离线电脑请先从微软安装相应的桌面运行时。0.0.1 使用 Anzu 开发自签名证书，Windows 可能提示未知发布者。请从可信来源获取并核对 SHA-256。
+
+从 `1.0.0-preview.*` 升级时请先从托盘退出 Anzu，运行 0.0.1 安装包并沿用原安装目录。首个正式版重新编号，个人设置保留。
 
 使用过 Redbrim 的用户，请先关闭旧版自启并从托盘退出，以免争用 Alt + Space。Anzu 使用独立的安装目录和 %LOCALAPPDATA%\Anzu 配置，不改动旧版程序、快捷方式、设置和历史记录。确认 Anzu 工作正常后，可在 Windows“已安装的应用”中卸载 Redbrim preview.4。
 
@@ -34,16 +36,16 @@ Anzu 不保存翻译记录。密钥由 Windows 按用户加密保存，卸载会
 ./packaging/Sign-DevelopmentFile.ps1 -VerifyOnly -Thumbprint <证书指纹> -Path <待验证文件>
 ~~~
 
-验证限定指定的开发签名身份，检查 Windows 文件摘要、CMS 签名、RFC 3161 时间戳和时间戳证书链。离线校验不查询吊销状态。仅对开发证书接受明确的根不受信任结果。正式发布必须使用公共信任证书和标准发布验签。
+验证限定指定的开发签名身份，检查 Windows 文件摘要、CMS 签名、RFC 3161 时间戳和时间戳证书链。离线校验不查询吊销状态。仅对开发证书接受明确的根不受信任结果。GitHub 正式版标记仅表示发布渠道。0.0.1 仍为自签名，未取得 Windows 公共信任。使用公共信任的代码签名证书时应采用标准发布验签。
 
-## 重新构建未签名预览包
+## 重新构建未签名测试包
 
 在项目根目录使用 PowerShell 7、.NET 10 SDK 和 Inno Setup 7.1.1。预先准备可信的编译器，用全新输出目录构建。ZIP 只供发布审计和文件校验，正常安装请使用 EXE。
 
 ~~~powershell
-dotnet publish src/Redbrim.App -c Release --self-contained false -o src/Redbrim.App/bin/preview8
-./packaging/Build-Package.ps1 -PublishDir src/Redbrim.App/bin/preview8 -Version 1.0.0-preview.8
-./packaging/Build-Installer.ps1 -Stage packaging/dist/Anzu-1.0.0-preview.8-win-x64 -Compiler src/Redbrim.App/bin/tools/inno/ISCC.exe
+dotnet publish src/Redbrim.App -c Release --self-contained false -o src/Redbrim.App/bin/unsigned-0.0.1
+./packaging/Build-Package.ps1 -PublishDir src/Redbrim.App/bin/unsigned-0.0.1 -Version 0.0.1
+./packaging/Build-Installer.ps1 -Stage packaging/dist/Anzu-0.0.1-win-x64 -Compiler src/Redbrim.App/bin/tools/inno/ISCC.exe
 ~~~
 
 只使用本机可信构建生成的 Stage。哈希清单用于发现缺漏和意外修改，无法证明发布者身份。正式分发前请核验第三方许可、升级运行时固定版本与对应哈希、签署程序和安装包，再重新生成分发校验值。
