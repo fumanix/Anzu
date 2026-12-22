@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows;
 
 // http://blogs.microsoft.co.il/arik/2010/05/28/wpf-single-instance-application/
-// modified for Redbrim: SID + SessionId isolation, current-user PipeSecurity ACL, and bounded wake handshake
+// modified for Anzu: SID + SessionId isolation, current-user PipeSecurity ACL, and bounded wake handshake
 namespace Flow.Launcher.Helper
 {
     public interface ISingleInstanceApp

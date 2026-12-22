@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$Stage,
       [ValidatePattern('^[A-Fa-f0-9]{40}$')][string]$DevelopmentThumbprint,
       [string]$OutputDir = (Join-Path $PSScriptRoot 'dist'),
-      [string]$Compiler = "$PSScriptRoot\..\src\Redbrim.App\bin\tools\inno\ISCC.exe")
+      [string]$Compiler = "$PSScriptRoot\..\src\Anzu.App\bin\tools\inno\ISCC.exe")
 $ErrorActionPreference = 'Stop'
 $root = Get-Item -LiteralPath $Stage
 if (!$root.PSIsContainer) { throw 'Stage must be a directory' }

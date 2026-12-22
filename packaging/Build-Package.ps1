@@ -23,7 +23,7 @@ $exe = [IO.File]::ReadAllBytes("$source\Anzu.exe")
 if ([BitConverter]::ToUInt16($exe, [BitConverter]::ToInt32($exe,60)+4) -ne 0x8664) { throw 'Requires x64 apphost.' }
 $runtime = Get-Content -Raw -LiteralPath "$source\Anzu.runtimeconfig.json" | ConvertFrom-Json
 if (!($runtime.runtimeOptions.frameworks | Where-Object { $_.name -eq 'Microsoft.WindowsDesktop.App' -and $_.version -like '10.0.*' })) { throw 'Requires framework-dependent .NET 10 desktop publish.' }
-$assets = Get-Content -Raw -LiteralPath "$repo\src\Redbrim.App\obj\project.assets.json" | ConvertFrom-Json -AsHashtable
+$assets = Get-Content -Raw -LiteralPath "$repo\src\Anzu.App\obj\project.assets.json" | ConvertFrom-Json -AsHashtable
 $deps = Get-Content -Raw -LiteralPath "$source\Anzu.deps.json" | ConvertFrom-Json -AsHashtable
 if (!$deps.libraries.Contains("Anzu/$Version")) { throw 'Version mismatch in Anzu.deps.json' }
 $flow = Get-Content -Raw -LiteralPath "$repo\vendor\Flow.Launcher\source.json" | ConvertFrom-Json

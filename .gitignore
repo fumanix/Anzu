@@ -25,7 +25,9 @@ deploy.env
 /upstream/
 /eng/upstream-map.md
 /eng/upstream.lock.json
-/Redbrim.sln
-/Redbrim.Desktop.slnf
-/docs/redbrim-*
+/*.sln
+/*.slnf
+/docs/*-final-mockup.html
+/docs/*-preview-*.md
+/docs/*-tech-spec.md
 /docs/icon-options/

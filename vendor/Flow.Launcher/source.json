@@ -6,6 +6,6 @@
   "files": {
     "SingleInstance.cs": "Adapted from Flow.Launcher/Helper/SingleInstance.cs for per-user, per-session activation.",
     "app.manifest": "Based on Flow.Launcher/app.manifest.",
-    "RedbrimApplication.cs": "Anzu WPF host using the single-instance interface."
+    "AnzuApplication.cs": "Anzu WPF host using the single-instance interface."
   }
 }

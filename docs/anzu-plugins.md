@@ -1,19 +1,47 @@
 # Anzu 命令插件
 
-按 Ctrl + 逗号，进入“偏好设置 → 插件”管理内置命令与外部插件。按 Alt + Space 唤起搜索框，输入关键词和空格才进入插件。单独输入 `fy`、`kill`、`port` 仍是普通搜索。Ctrl + K 打开当前结果的操作菜单。
+按 Ctrl + 逗号打开偏好设置。“命令”管理常用系统操作，“插件”管理翻译、进程、端口和外部插件。按 Alt + Space 唤起搜索框。
+
+## 常用命令
+
+完整输入下列关键词即可匹配命令。点击设置中的关键词，输入 1–10 个英文字母后按 Enter 保存。关键词不能与已有命令或插件冲突。关闭命令后，单独输入它的关键词可继续普通搜索。
+
+| 关键词 | 用途 |
+| --- | --- |
+| `cmd`、`cmda` | 打开命令提示符，后者请求管理员权限 |
+| `psh`、`psha` | 打开 Windows PowerShell，后者请求管理员权限 |
+| `touch 会议记录.md` | 在当前资源管理器文件夹新建空文件，不覆盖已有文件 |
+| `shutdown`、`reboot` | 关机、重启。再次按 Enter 或 Esc 取消，明确点击确认按钮或按 → 再按 Enter 才执行 |
+
+在本地资源管理器窗口按 Alt + Space，启动终端前可在结果行核对工作目录。目录不明确时终端使用用户主目录，`touch` 提示先打开目标文件夹。只接受文件名，不接受路径或脚本。执行关机或重启前请先保存工作。
+
+![命令设置](images/commands.png)
+
+## 插件关键词
+
+输入关键词和空格才进入插件。单独输入 `fy`、`kill`、`port` 仍是普通搜索。Ctrl + K 打开当前结果的操作菜单。
 
 | 输入 | 默认操作 | 其他操作 |
 | --- | --- | --- |
-| `fy hello`、`fy 你好` | 配置 Azure 后按 Enter 翻译，再按 Enter 复制 | 用 `fy ja 你好` 指定日语，或从操作菜单选择语言 |
+| `fy hello`、`fy 你好` | 在框内翻译，按 Enter 复制译文 | 用 `fy ja 你好` 指定日语，或从操作菜单选择语言 |
 | `kill 微信` | 请求关闭所选组的主窗口 | 按可执行文件路径分组，按内存合计降序排列 |
 | `kill 1234` | 只请求关闭 PID 为 1234 的窗口 | Shift + Enter 复制 PID，Ctrl + Enter 打开文件位置 |
 | `port 8080` | 复制当前行的 PID | 查看本机 TCP 监听和 UDP 占用，支持 IPv4 和 IPv6 |
 
 ## 翻译与隐私
 
-在“插件 → 翻译设置”输入 [Azure Translator 的密钥和资源区域](https://learn.microsoft.com/azure/ai-services/translator/text-translation/reference/authentication)。全局资源可以留空区域。Anzu 使用 Windows DPAPI 按当前用户加密，保存在 `%LOCALAPPDATA%\Anzu\translator.dpapi`。卸载保留用户配置，需要删除凭据时请先点“移除密钥”。
+在“偏好设置 → 插件 → 翻译设置”中选择服务。切换服务立即生效，各自的凭据和自动翻译开关独立保存。
 
-默认手动提交。开启自动翻译后，在翻译命令中停顿 0.5 秒即会发给微软，可能产生服务费用。Anzu 不记录原文和译文。没有密钥时，可按 Ctrl + K 选择用 Google 翻译打开，确认后才会将短文本放入网址。浏览器历史可能保留原文。
+- **DeepSeek**　新用户默认选中此服务。填写 [DeepSeek API 密钥](https://api-docs.deepseek.com/zh-cn/)，使用 `deepseek-flash`。
+- **通义千问**　填写阿里云百炼北京地域的 API 密钥，使用 [Qwen-MT 翻译模型](https://help.aliyun.com/zh/model-studio/machine-translation) `qwen-mt-flash`。
+- **百度翻译**　开通[通用文本翻译 API](https://fanyi-api.baidu.com/product/11)，填写 APP ID 和密钥，点击“保存密钥”。首次使用百度默认开启自动翻译。每次原文最多 6000 个 UTF-8 字节。
+- **Azure**　填写 [Azure Translator 的密钥和资源区域](https://learn.microsoft.com/azure/ai-services/translator/text-translation/reference/authentication)。全局资源可留空区域。升级时沿用原设置。
+
+![翻译服务选择和自动翻译设置](images/translation-settings.png)
+
+保存密钥后可点击“试译”，搜索框将填入 `fy See you tomorrow.`。自动模式默认开启，在停顿 0.5 秒时把原文发给当前服务，可能产生费用。关闭自动翻译后按 Enter 发送。收到译文后按 Enter 复制。Anzu 不记录原文和译文，也不会跳转网页或自动转发给其他服务。
+
+凭据由 Windows DPAPI 按当前用户加密保存到 `%LOCALAPPDATA%\Anzu`。四个服务分别使用 `translator-deepseek.dpapi`、`translator-qwen.dpapi`、`translator-baidu.dpapi` 和 `translator.dpapi`（Azure）。卸载保留用户配置。需要删除凭据时，请在卸载前依次选择相应服务并点击“移除密钥”。
 
 默认按文字特征选择中译英或译为简体中文，混合语言时建议手动指定目标。支持 `zh`、`zh-tw`、`en`、`ja`、`ko`、`fr`、`de`、`es`、`it`、`ru`、`pt`。
 
@@ -27,14 +55,14 @@
 
 ## 安装第三方插件
 
-Anzu 0.0.4 支持两种外部插件，网站搜索和文本复制。无需编译，也无需管理员权限。
+从 Anzu 0.0.4 起支持两种外部插件，网站搜索和文本复制。无需编译，也无需管理员权限。
 
 1. 打开“偏好设置 → 插件”，点击“打开插件目录”。默认位置是 `%LOCALAPPDATA%\Anzu\plugins`。
 2. 解压第三方插件包，检查 `plugin.json` 中的目标网址或复制内容。将包含该文件的**整个文件夹**放入插件目录。不要把 ZIP 或单独的 JSON 直接放在根目录。
 3. 点击“刷新”，核对名称、关键词和域名后打开开关。安装和刷新都不会执行插件动作。
 4. 按 Alt + Space，输入关键词、空格和内容。按 Enter 复制文字或确认在浏览器中搜索。
 
-**第一次试用**　点击“添加示例”即可在本机创建下列两个文件夹，无需联网。已有同名目录会跳过。也可以[下载模板 ZIP](https://github.com/fumanix/Anzu/releases/download/v0.0.4/Anzu-Plugin-Templates-0.0.4.zip)，将其中两个文件夹直接解压到插件目录。
+**第一次试用**　点击“添加示例”即可在本机创建下列两个文件夹，无需联网。已有同名目录会跳过。也可以[下载模板 ZIP](https://github.com/fumanix/Anzu/releases/download/v0.0.5/Anzu-Plugin-Templates-0.0.5.zip)，将其中两个文件夹直接解压到插件目录。
 
 ```text
 %LOCALAPPDATA%\Anzu\plugins\
@@ -42,7 +70,7 @@ Anzu 0.0.4 支持两种外部插件，网站搜索和文本复制。无需编译
 └── greeting\plugin.json
 ```
 
-![内置和外部插件](images/plugins.png)
+![内置和外部插件](images/plugin-list.png)
 
 | 示例 | 开启后输入 | 按 Enter |
 | --- | --- | --- |
@@ -85,20 +113,20 @@ Anzu 0.0.4 支持两种外部插件，网站搜索和文本复制。无需编译
 | 文件 | 命令 | 源码 |
 | --- | --- | --- |
 | `Anzu.Plugins.Translation.dll` | `fy` | [翻译](../src/Anzu.Plugins.Translation) |
-| `Anzu.Plugins.SystemTools.dll` | `kill`、`port` | [本机工具](../src/Anzu.Plugins.SystemTools) |
+| `Anzu.Plugins.SystemTools.dll` | 七个常用命令、`kill`、`port` | [本机工具](../src/Anzu.Plugins.SystemTools) |
 
-通过“偏好设置 → 插件”启停各个命令。插件随整包更新。把其他 DLL 复制到安装目录不会自动注册插件。
+通过“偏好设置 → 命令”或“偏好设置 → 插件”启停相应功能。插件随整包更新。把其他 DLL 复制到安装目录不会自动注册插件。
 
 ## 开发说明
 
-参考 [DeepSeek Harness](https://www.deepseek.com/harness/zh/) 的扩展思路，Anzu 采用显式注册和按需创建。三个命令共用两份随应用签名发布的插件库，翻译单独一份，进程和端口共用一份。基础应用搜索、文件浏览和计算仍走已有路径。运行不依赖 DeepSeek 服务。
+参考 [DeepSeek Harness](https://www.deepseek.com/harness/zh/) 的扩展思路，Anzu 采用显式注册和按需创建。翻译单独使用一个插件库，系统命令、进程和端口共用另一个插件库。基础应用搜索、文件浏览和计算仍走已有路径。运行不依赖 DeepSeek 服务。
 
-- [ICommandPlugin](../src/Redbrim.Core/Plugins/ICommandPlugin.cs) 定义查询、结果行和动作。插件只返回结果和动作，搜索框及菜单由宿主绘制。
-- [PluginRegistry](../src/Redbrim.Core/Plugins/PluginRegistry.cs) 负责关键词匹配、开关、取消、15 秒等待上限和结果检查。关闭或缺失的插件会显示提示，参数不会回落到普通搜索。
-- [AppPlugins](../src/Redbrim.App/AppPlugins.cs) 注册工厂和允许访问的网页域名。[LauncherPlugins](../src/Redbrim.App/LauncherPlugins.cs) 处理结果、快捷键、剪贴板及确认。[PluginPreferences](../src/Redbrim.App/PluginPreferences.cs) 由注册信息生成开关。
+- [ICommandPlugin](../src/Anzu.Core/Plugins/ICommandPlugin.cs) 定义查询、结果行和动作。插件只返回结果和动作，搜索框及菜单由宿主绘制。
+- [PluginRegistry](../src/Anzu.Core/Plugins/PluginRegistry.cs) 负责关键词匹配、开关、取消、15 秒等待上限和结果检查。关闭或缺失的插件会显示提示，参数不会回落到普通搜索。
+- [AppPlugins](../src/Anzu.App/AppPlugins.cs) 注册工厂和允许访问的网页域名。[LauncherPlugins](../src/Anzu.App/LauncherPlugins.cs) 处理结果、快捷键、剪贴板及确认。[PluginPreferences](../src/Anzu.App/PluginPreferences.cs) 由注册信息生成开关。
 - [翻译](../src/Anzu.Plugins.Translation/TranslationPlugin.cs) 和 [本机工具](../src/Anzu.Plugins.SystemTools/ProcessPlugin.cs) 各自实现业务逻辑。端口插件复用进程操作及权限检查。
 
-内置插件在宿主进程内执行，超时和取消依赖插件配合。外部插件由宿主按 [ExternalPlugin](../src/Redbrim.App/ExternalPlugin.cs) 解析配置并生成动作。用户目录不参与程序集解析。
+内置插件在宿主进程内执行，超时和取消依赖插件配合。外部插件由宿主按 [ExternalPlugin](../src/Anzu.App/ExternalPlugin.cs) 解析配置并生成动作。用户目录不参与程序集解析。
 
 ### 向源码新增内置命令
 

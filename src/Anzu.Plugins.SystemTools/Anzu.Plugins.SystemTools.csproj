@@ -8,7 +8,7 @@
     <Company>Anzu</Company>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Redbrim.Core\Anzu.Core.csproj" />
-    <InternalsVisibleTo Include="Redbrim.Core.Tests" />
+    <ProjectReference Include="..\Anzu.Core\Anzu.Core.csproj" />
+    <InternalsVisibleTo Include="Anzu.Core.Tests" />
   </ItemGroup>
 </Project>

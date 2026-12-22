@@ -15,7 +15,7 @@ if (!$VerifyOnly) {
     if (!$cert.HasPrivateKey -or $cert.Subject -ne $name -or $cert.Issuer -ne $name -or $cert.NotAfter -le (Get-Date)) {
         throw 'A current Anzu development certificate is required.'
     }
-    $tool = "$PSScriptRoot\..\src\Redbrim.App\bin\tools\sign\signtool.exe"
+    $tool = "$PSScriptRoot\..\src\Anzu.App\bin\tools\sign\signtool.exe"
     if (!(Test-Path -LiteralPath $tool)) { $tool = (Get-Command signtool.exe -CommandType Application).Source }
     $sdk = Get-AuthenticodeSignature -LiteralPath $tool
     if ($sdk.Status -ne 'Valid' -or $sdk.SignerCertificate.Subject -notmatch '^CN=Microsoft Corporation,') {

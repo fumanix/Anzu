@@ -17,7 +17,7 @@ internal static class ProcessAccess
         "system", "registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass",
         "lsaiso", "svchost", "dwm", "explorer", "sihost", "taskhostw", "fontdrvhost",
         "startmenuexperiencehost", "shellexperiencehost", "searchhost", "runtimebroker",
-        "securityhealthservice", "msmpeng", "conhost", "dllhost", "taskmgr", "redbrim.app"
+        "securityhealthservice", "msmpeng", "conhost", "dllhost", "taskmgr"
     };
 
     internal static bool AllowedPath(int pid, string path)

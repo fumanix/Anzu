@@ -6,6 +6,6 @@
 *.png binary
 *.ico binary
 # Preserve the line-indexed reading table and third-party files verbatim.
-src/Redbrim.App/Sources/Pinyin.txt -text whitespace=cr-at-eol,-blank-at-eof
+src/Anzu.App/Sources/Pinyin.txt -text whitespace=cr-at-eol,-blank-at-eof
 notices/licenses/** -text whitespace=cr-at-eol,-blank-at-eof
 vendor/Flow.Launcher/app.manifest -text whitespace=-blank-at-eol

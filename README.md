@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/png/redbrim-128.png" width="88" alt="Anzu 红帽图标">
+  <img src="assets/brand/png/anzu-128.png" width="88" alt="Anzu 红帽图标">
 </p>
 
 <h1 align="center">Anzu</h1>
@@ -8,7 +8,7 @@
 按下 <kbd>Alt</kbd> + <kbd>Space</kbd>，用一个搜索框打开应用、查找文件、计算和翻译。</p>
 
 <p align="center">
-  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.4/Anzu-Setup-0.0.4-x64.exe"><strong>下载 Windows x64 正式版 · 2.52 MiB</strong></a>
+  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.5/Anzu-Setup-0.0.5-x64.exe"><strong>下载 Windows x64 正式版 · 2.72 MiB</strong></a>
   · <a href="https://github.com/fumanix/Anzu/releases">所有版本</a>
   · <a href="docs/anzu-plugins.md">插件指南</a>
   · <a href="packaging/README.md">安装与打包</a>
@@ -27,9 +27,9 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 
 ## 第一次使用
 
-1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v0.0.4) 下载以 `-x64.exe` 结尾的安装包。当前正式版为 **0.0.4**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.4/Anzu-Setup-0.0.4-x64.exe.sha256)，无需导入证书。
-2. 运行向导并授权安装。默认目录为 `C:\Program Files\Anzu`，首次安装可以更改。2.52 MiB 的安装包不含运行时。缺少 x64 .NET 10 桌面运行时时，向导会提示从微软获取。
-3. 从开始菜单启动 Anzu，按 **Alt + Space** 唤起。若与其他启动器冲突，从托盘打开偏好设置，在“常规”里重新录制热键。
+1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v0.0.5) 下载以 `-x64.exe` 结尾的安装包。当前正式版为 **0.0.5**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.5/Anzu-Setup-0.0.5-x64.exe.sha256)，无需导入证书。
+2. 运行向导并授权安装。默认目录为 `C:\Program Files\Anzu`，首次安装可以更改。2.72 MiB 的安装包不含运行时。缺少 x64 .NET 10 桌面运行时时，向导会提示从微软获取。
+3. 从开始菜单启动 Anzu，按 **Alt + Space** 唤起。若与其他启动器冲突，从托盘打开偏好设置，在“常规”里重新录制热键。主题和强调色也可以在“常规 → 外观”中更改。
 
 ## 在搜索框里试一试
 
@@ -39,7 +39,10 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 | 查找文件 | `会议纪要` | 根据路径选文件，按 Ctrl + Enter 定位 |
 | 浏览目录 | `/`、`~` 或 `D:\` | 查看磁盘、个人文件夹或指定目录，进入后继续输入筛选 |
 | 随手计算 | `0.1+0.2` 或 `=24*365` | 按 Enter 复制计算结果 |
-| 翻译文字 | `fy hello` 或 `fy ja 你好` | 配置服务后按 Enter 翻译，再按 Enter 复制 |
+| 翻译文字 | `fy hello` 或 `fy ja 你好` | 停顿 0.5 秒自动翻译，按 Enter 复制译文 |
+| 打开终端 | `cmd`、`psh` | 管理员模式用 `cmda` 或 `psha` |
+| 创建空文件 | `touch 会议记录.md` | 在资源管理器中唤起 Anzu，文件已存在时不会覆盖 |
+| 关机或重启 | `shutdown`、`reboot` | 需要二次确认，默认取消 |
 | 关闭应用 | `kill 微信` | 按 Ctrl + K 核对进程，再按需请求关闭主窗口 |
 | 查端口占用 | `port 8080` | 查看本机 TCP 监听和 UDP 占用，按 Enter 复制 PID |
 
@@ -56,36 +59,42 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 | **Esc** | 清空输入、返回上一级或收起搜索框 |
 | **Ctrl + ,**、**F1** | 打开偏好设置、查看快捷键帮助 |
 
-## 按需开启插件
+## 命令与插件
+
+在“偏好设置 → 命令”中开关七个常用命令或修改关键词。终端默认在唤起时的本地资源管理器目录打开，未识别到目录时使用用户主目录。
 
 在“偏好设置 → 插件”中分别开关翻译、进程管理和端口查询。输入**关键词和空格**才进入插件，单独输入 `fy` 仍按普通关键词搜索。
 
 **试用外部插件**　进入“插件 → 添加示例”，打开开关。输入 `gh Anzu` 搜索 GitHub，或输入 `hi 小明` 按 Enter 复制问候语。
 
-**安装第三方插件**　点“打开插件目录”，将含 `plugin.json` 的文件夹放入，点“刷新”并开启。外部插件支持网站搜索和文本复制。可下载[示例模板](https://github.com/fumanix/Anzu/releases/download/v0.0.4/Anzu-Plugin-Templates-0.0.4.zip)或查看[配置说明](docs/anzu-plugins.md)。
+**安装第三方插件**　点“打开插件目录”，将含 `plugin.json` 的文件夹放入，点“刷新”并开启。外部插件支持网站搜索和文本复制。可下载[示例模板](https://github.com/fumanix/Anzu/releases/download/v0.0.5/Anzu-Plugin-Templates-0.0.5.zip)或查看[配置说明](docs/anzu-plugins.md)。
 
 <details>
-<summary>查看插件设置界面</summary>
+<summary>查看命令和插件设置界面</summary>
 
-![内置插件与外部插件设置](docs/images/plugins.png)
+![常用命令](docs/images/commands.png)
+
+![内置插件与外部插件设置](docs/images/plugin-list.png)
+
+![翻译设置](docs/images/translation-settings.png)
 
 </details>
 
-- **快速翻译** 默认手动发送。内嵌翻译需自行配置 Azure Translator 密钥，密钥由 Windows 按用户加密。没有密钥时，可通过 Ctrl + K 选择网页翻译并确认。原文会发给相应服务，网页翻译的地址可能留在浏览器历史里。
+- **快速翻译**　在“插件 → 翻译设置”选择 DeepSeek、通义千问、Azure 或百度翻译，保存对应服务的密钥后点击“试译”。自动翻译仅将原文发送至选定服务，可单独关闭以改用 Enter 提交。详见[配置与隐私](docs/anzu-plugins.md#翻译与隐私)。
 - **进程管理** 按可执行文件路径分组。遇到同名应用时，按 Ctrl + K 核对 PID 和路径，或用 `kill 1234` 精确选择。默认请求正常关闭，强制结束需要确认，未保存的内容可能丢失。
 - **端口查询** 仅读取本机端口信息。关闭进程管理后，端口查询保留只读和复制功能。
 
 ## 更新与个人数据
 
 - **从 0.0.1 或 0.0.2 升级**　先从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/latest) 下载新版安装包。
-- **从 0.0.3 起**　按 `Ctrl + ,` 打开“偏好设置 → 常规”查看版本，点击“检查更新”，或在托盘菜单选择“检查更新”。仅在主动检查时查询 GitHub 正式版。发现新版后，点“下载更新”用浏览器下载。
+- **检查更新**　按 `Ctrl + ,` 打开“偏好设置 → 关于”查看版本，点击“检查更新”，或在托盘菜单选择“检查更新”。仅在主动检查时查询 GitHub 正式版。发现新版后，点“下载更新”用浏览器下载。
 - **安装新版**　从托盘退出 Anzu，运行下载的安装包，沿用原目录覆盖安装。无需先卸载，个人设置保留。
 
-![版本与更新](docs/images/preferences.png)
+![版本与更新](docs/images/about.png)
 
 **从预览版升级**　Anzu 从首个正式版 `0.0.1` 起重新编号。此前的 `1.0.0-preview.*` 属于早期预览系列。请以 [GitHub 最新正式版](https://github.com/fumanix/Anzu/releases/latest) 为准。
 
-设置、使用频次和首选项保存在 `%LOCALAPPDATA%\Anzu`。卸载会保留个人配置。如需清除记录或翻译密钥，请在卸载前分别使用“常规 → 清理记录”和“插件 → 翻译设置 → 移除密钥”。
+设置、使用频次和首选项保存在 `%LOCALAPPDATA%\Anzu`。卸载会保留个人配置。如需清除记录或翻译密钥，请在卸载前分别使用“常规 → 清理记录”和“插件 → 翻译设置 → 选择对应服务 → 移除密钥”。
 
 ## 从源码构建
 
@@ -94,16 +103,16 @@ Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机�
 ```powershell
 dotnet restore Anzu.slnx -m:1
 dotnet build Anzu.slnx -c Release --no-restore -m:1
-dotnet test tests/Redbrim.Core.Tests -c Release --no-build
+dotnet test tests/Anzu.Core.Tests -c Release --no-build
 .\Start-Anzu.cmd
 ```
 
-应用使用 C# 和 WPF。部分源码目录保留早期项目名 Redbrim。六个项目及必要的上游文件已包含在仓库中，无需克隆完整的上游项目。
+应用使用 C# 和 WPF。六个项目及必要的上游文件已包含在仓库中，无需克隆完整的上游项目。
 
 | 位置 | 内容 |
 | --- | --- |
-| [桌面应用](src/Redbrim.App) | 搜索框、结果列表、热键、应用目录和文件搜索 |
-| [核心库](src/Redbrim.Core) | 查询状态、计算器、插件注册和动作约束 |
+| [桌面应用](src/Anzu.App) | 搜索框、结果列表、热键、应用目录和文件搜索 |
+| [核心库](src/Anzu.Core) | 查询状态、计算器、插件注册和动作约束 |
 | [翻译插件](src/Anzu.Plugins.Translation) · [本机工具](src/Anzu.Plugins.SystemTools) | 翻译服务、进程管理和端口查询 |
 | [测试](tests) · [打包脚本](packaging) | 核心测试、WPF 界面检查、安装器和开发签名 |
 

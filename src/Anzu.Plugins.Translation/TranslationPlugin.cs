@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace Anzu.Plugins.Translation;
@@ -58,80 +59,102 @@ public sealed class TranslationPlugin : ICommandPlugin
         var (text, target) = Parse(argument);
         if (text.Length == 0) return Single("输入要翻译的文字", Description, [Settings]);
         if (text.Length > 50000) return Single("原文过长", "请分段翻译，每段最多 50000 个字符", [Settings]);
-        if (!settings.AutoTranslate || !settings.HasKey) return Prompt(text, target);
+        var selection = settings.Snapshot();
+        if (TooLongForBaidu(text, selection)) return BaiduLimit();
+        if (!selection.Automatic || !selection.Configured) return Prompt(text, target);
         await Task.Delay(500, token).ConfigureAwait(false);
-        return settings.AutoTranslate ? await Translate(text, target, token).ConfigureAwait(false) : Prompt(text, target);
+        return await Translate(text, target, selection, token).ConfigureAwait(false);
     }
 
-    private static readonly PluginAction Settings = new("翻译设置", "配置 Azure 密钥和自动翻译", Settings: true);
+    private static readonly PluginAction Settings = new("翻译设置", "选择翻译服务，配置密钥和自动翻译", Settings: true);
 
     private static PluginResult Single(string title, string detail, IReadOnlyList<PluginAction> actions)
         => new([new PluginItem("fy.result", title, detail, actions, "\uF2B7")]);
 
+    private static bool TooLongForBaidu(string text, TranslationSelection selection)
+        => selection.Provider == TranslationProvider.Baidu && Encoding.UTF8.GetByteCount(text) > 6000;
+
+    private static PluginResult BaiduLimit()
+        => Single("原文过长", "百度翻译每次最多 6000 字节，请分段翻译", [Settings]);
+
     private PluginResult Prompt(string text, string target, string? error = null)
     {
-        var configured = settings.HasKey;
-        var actions = Actions(text, target);
+        var selection = settings.Snapshot();
+        if (TooLongForBaidu(text, selection)) return BaiduLimit();
+        var configured = selection.Configured;
+        var actions = Actions(text, target, selection);
         return Single(error ?? (configured ? $"翻译为{Languages[target]}" : "设置翻译密钥"),
-            configured ? $"按 Enter 将原文发送至 Azure，译为{Languages[target]}"
-                       : actions.Any(a => a.Web != null) ? "按 Enter 配置 Azure，或按 Ctrl+K 使用网页版翻译"
-                       : "按 Enter 配置 Azure，或缩短原文以使用网页翻译",
+            configured ? $"按 Enter 将原文发送至{selection.ServiceName}，译为{Languages[target]}"
+                       : $"按 Enter 配置{selection.ServiceName}，或切换服务",
             actions);
     }
 
-    private List<PluginAction> Actions(string text, string target, string? translated = null)
+    private List<PluginAction> Actions(string text, string target, TranslationSelection selection, string? translated = null)
     {
         List<PluginAction> actions = [];
         if (translated != null)
             actions.Add(new("复制译文", "复制到剪贴板", Shortcut: PluginShortcut.Copy, CopyText: translated));
-        if (settings.HasKey)
+        if (selection.Configured)
         {
             if (translated == null) actions.Add(Submit(target));
             foreach (var code in Languages.Keys)
                 if (code != target) actions.Add(Submit(code));
         }
         actions.Add(Settings);
-        var webCode = target switch { "zh-Hans" => "zh-CN", "zh-Hant" => "zh-TW", _ => target };
-        var url = $"https://translate.google.com/?sl=auto&tl={webCode}&text={Uri.EscapeDataString(text)}&op=translate";
-        if (url.Length <= 2048)
-            actions.Add(new("用 Google 翻译打开", $"在浏览器中译为{Languages[target]}",
-                Confirmation: "将原文发送给 Google 翻译？原文会出现在网址中，可能保留在浏览器历史记录里。",
-                Web: new Uri(url)));
         return actions;
 
-        PluginAction Submit(string code) => new($"译为{Languages[code]}", "将原文发送至 Azure 翻译",
-            token => Translate(text, code, token));
+        PluginAction Submit(string code) => new($"译为{Languages[code]}", $"将原文发送至{selection.ServiceName}",
+            token => Translate(text, code, selection, token));
     }
 
-    private async Task<PluginResult> Translate(string text, string target, CancellationToken token)
+    private async Task<PluginResult> Translate(string text, string target, TranslationSelection selection, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         try
         {
-            if (settings.Read() is not { } credentials) return Prompt(text, target);
-            using var request = new HttpRequestMessage(HttpMethod.Post,
-                $"https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to={target}")
+            if (settings.Read(selection) is not { } credentials) return Prompt(text, target);
+            using var request = selection.Provider switch
             {
-                Content = JsonContent.Create(new[] { new { text } })
+                TranslationProvider.Baidu => BaiduTranslation.Request(text, target, credentials.Account, credentials.Key),
+                TranslationProvider.Azure => AzureRequest(text, target, credentials.Account, credentials.Key),
+                _ => ChatTranslation.Request(selection.Provider, text, target, Languages[target], credentials.Key)
             };
-            request.Headers.Add("Ocp-Apim-Subscription-Key", credentials.Key);
-            if (credentials.Region is not ("" or "global"))
-                request.Headers.Add("Ocp-Apim-Subscription-Region", credentials.Region);
+            if (settings.Snapshot() != selection) return Prompt(text, target);
             using var response = await client.SendAsync(request, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             if (!response.IsSuccessStatusCode)
                 return Prompt(text, target, response.StatusCode switch
                 {
-                    HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "请检查 Azure 密钥、区域和额度",
+                    HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => selection.Provider switch
+                    {
+                        TranslationProvider.Baidu => "请检查百度翻译 APP ID 和密钥",
+                        TranslationProvider.Azure => "请检查 Azure 密钥、区域和额度",
+                        _ => $"请检查{selection.ServiceName}密钥和模型权限"
+                    },
+                    HttpStatusCode.PaymentRequired => "账户余额不足，请检查额度",
                     HttpStatusCode.TooManyRequests => "请求过于频繁或额度不足，请稍后重试",
                     HttpStatusCode.BadRequest => "请检查原文或切换目标语言",
                     _ => "翻译服务暂不可用，请稍后重试"
                 });
-            var results = await response.Content.ReadFromJsonAsync<Result[]>(token).ConfigureAwait(false);
+            string? value;
+            if (selection.Provider == TranslationProvider.Baidu)
+            {
+                var result = await BaiduTranslation.ReadAsync(response.Content, token).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
+                if (result.Error != null) return Prompt(text, target, result.Error);
+                value = result.Text;
+            }
+            else if (selection.Provider == TranslationProvider.Azure)
+            {
+                var results = await response.Content.ReadFromJsonAsync<Result[]>(token).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
+                value = results?.FirstOrDefault()?.Translations?.FirstOrDefault()?.Text;
+            }
+            else value = await ChatTranslation.ReadAsync(response.Content, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            var value = results?.FirstOrDefault()?.Translations?.FirstOrDefault()?.Text;
+            if (settings.Snapshot() != selection) return Prompt(text, target);
             if (string.IsNullOrWhiteSpace(value)) throw new JsonException();
-            return Single(value, $"{Languages[target]} · 按 Enter 复制译文", Actions(text, target, value));
+            return Single(value, $"{Languages[target]} · 按 Enter 复制译文", Actions(text, target, selection, value));
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {
@@ -147,6 +170,18 @@ public sealed class TranslationPlugin : ICommandPlugin
             return Prompt(text, target, ex is JsonException or InvalidOperationException
                 ? "翻译结果异常，请重试" : "连接失败，请检查网络后重试");
         }
+    }
+
+    private static HttpRequestMessage AzureRequest(string text, string target, string region, string key)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post,
+            $"https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to={target}")
+        {
+            Content = JsonContent.Create(new[] { new { text } })
+        };
+        request.Headers.Add("Ocp-Apim-Subscription-Key", key);
+        if (region is not ("" or "global")) request.Headers.Add("Ocp-Apim-Subscription-Region", region);
+        return request;
     }
 
     private sealed record Result(Translation[]? Translations);

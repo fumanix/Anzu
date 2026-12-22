@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * Redbrim Multi-Frame Windows ICO & DPI PNG Builder (Zero npm dependencies)
+ * Anzu Multi-Frame Windows ICO & DPI PNG Builder (Zero npm dependencies)
  *
  * Source of truth:
- *   - assets/brand/redbrim-tray.svg -> 16, 20, 24, 32 px (DIB 32-bit BGRA + AND mask for 100% Win32/Shell_NotifyIcon compat)
- *   - assets/brand/redbrim-icon.svg -> 40, 48, 64, 96, 128, 256 px (PNG frames; 256 encoded as 0x00 per ICO spec)
+ *   - assets/brand/anzu-icon.svg -> all sizes, including the tray.
+ *   - DIB32 for 16..32px, PNG for larger frames.
  *
  * Outputs:
- *   - assets/brand/Redbrim.ico      (10 frames: 16..256)
- *   - assets/brand/RedbrimTray.ico  (4 frames: 16, 20, 24, 32)
- *   - assets/brand/png/redbrim-{size}.png
+ *   - assets/brand/Anzu.ico      (10 frames: 16..256)
+ *   - assets/brand/AnzuTray.ico  (4 frames: 16, 20, 24, 32)
+ *   - assets/brand/png/anzu-{size}.png
  *   - assets/brand/icon-manifest.json
  *
  * Usage:
@@ -32,10 +32,9 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const BRAND_DIR = path.join(REPO_ROOT, 'assets', 'brand');
 const PNG_DIR = path.join(BRAND_DIR, 'png');
-const ICON_SVG_PATH = path.join(BRAND_DIR, 'redbrim-icon.svg');
-const TRAY_SVG_PATH = path.join(BRAND_DIR, 'redbrim-tray.svg');
-const MAIN_ICO_PATH = path.join(BRAND_DIR, 'Redbrim.ico');
-const TRAY_ICO_PATH = path.join(BRAND_DIR, 'RedbrimTray.ico');
+const ICON_SVG_PATH = path.join(BRAND_DIR, 'anzu-icon.svg');
+const MAIN_ICO_PATH = path.join(BRAND_DIR, 'Anzu.ico');
+const TRAY_ICO_PATH = path.join(BRAND_DIR, 'AnzuTray.ico');
 const MANIFEST_PATH = path.join(BRAND_DIR, 'icon-manifest.json');
 
 const TRAY_SIZES = [16, 20, 24, 32];
@@ -52,7 +51,7 @@ function sha256(buf) {
 }
 
 function findChromium() {
-  const envPath = process.env.REDBRIM_CHROMIUM || process.env.CHROME_PATH;
+  const envPath = process.env.ANZU_CHROMIUM || process.env.CHROME_PATH;
   const candidates = [
     envPath,
     path.join(process.env.LOCALAPPDATA || '', 'ms-playwright', 'chromium-1228', 'chrome-win64', 'chrome.exe'),
@@ -75,7 +74,7 @@ function findChromium() {
   for (const c of candidates) {
     if (fs.existsSync(c)) return c;
   }
-  throw new Error('Chromium/Chrome/Edge not found. Set REDBRIM_CHROMIUM env var.');
+  throw new Error('Chromium/Chrome/Edge not found. Set ANZU_CHROMIUM env var.');
 }
 
 function getFreePort() {
@@ -420,15 +419,16 @@ function verifyIcoFile(icoPath, expectedSizes) {
 // =========================================================================
 // Transparent Headless Chromium CDP Rasterizer
 // =========================================================================
-async function rasterizeAllFrames(iconSvg, traySvg) {
+async function rasterizeAllFrames(iconSvg) {
   const chromium = findChromium();
   const port = await getFreePort();
-  const tmpProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'redbrim-ico-cdp-'));
+  const tmpProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'anzu-ico-cdp-'));
 
   const child = spawn(chromium, [
     '--headless=new',
     '--disable-gpu',
-    '--no-sandbox',
+    '--disable-background-networking',
+    '--no-first-run',
     '--disable-extensions',
     '--hide-scrollbars',
     `--remote-debugging-port=${port}`,
@@ -489,7 +489,6 @@ async function rasterizeAllFrames(iconSvg, traySvg) {
     });
 
     for (const spec of ALL_SPECS) {
-      const svgMarkup = spec.source === 'tray' ? traySvg : iconSvg;
       await send('Emulation.setDeviceMetricsOverride', {
         width: spec.size,
         height: spec.size,
@@ -499,16 +498,22 @@ async function rasterizeAllFrames(iconSvg, traySvg) {
 
       const html = `<!doctype html><html><head><meta charset="utf-8"><style>
         html,body{margin:0;padding:0;width:${spec.size}px;height:${spec.size}px;background:transparent;overflow:hidden}
-        svg{display:block;width:${spec.size}px;height:${spec.size}px}
-      </style></head><body>${svgMarkup}</body></html>`;
+        body>svg{display:block;width:${spec.size}px;height:${spec.size}px}
+      </style></head><body>${iconSvg}</body></html>`;
 
       const { frameTree } = await send('Page.getFrameTree');
       await send('Page.setDocumentContent', { frameId: frameTree.frame.id, html });
-      // Allow 2 animation frames for crisp vector layout & gradient paint
-      await send('Runtime.evaluate', {
-        expression: 'new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))',
+      // Wait for the embedded magnifier layer before capturing the complete icon.
+      const ready = await send('Runtime.evaluate', {
+        expression: `(async () => {
+          const image = new Image();
+          image.src = document.getElementById('silver-and-walnut').href.baseVal;
+          await image.decode();
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        })()`,
         awaitPromise: true,
       });
+      if (ready.exceptionDetails) throw new Error('Icon layer failed to render');
 
       const shot = await send('Page.captureScreenshot', {
         format: 'png',
@@ -548,25 +553,17 @@ async function main() {
   const verifyOnly = process.argv.includes('--verify-only');
 
   if (!verifyOnly) {
-    if (!fs.existsSync(ICON_SVG_PATH) || !fs.existsSync(TRAY_SVG_PATH)) {
-      throw new Error('Missing source SVGs in assets/brand/');
-    }
     fs.mkdirSync(PNG_DIR, { recursive: true });
 
     const iconSvgBuf = fs.readFileSync(ICON_SVG_PATH);
-    const traySvgBuf = fs.readFileSync(TRAY_SVG_PATH);
-
-    const { chromium, results } = await rasterizeAllFrames(
-      iconSvgBuf.toString('utf8'),
-      traySvgBuf.toString('utf8')
-    );
+    const { chromium, results } = await rasterizeAllFrames(iconSvgBuf.toString('utf8'));
 
     // Write lossless RGBA PNGs
     for (const r of results) {
-      fs.writeFileSync(path.join(PNG_DIR, `redbrim-${r.size}.png`), r.pngBuf);
+      fs.writeFileSync(path.join(PNG_DIR, `anzu-${r.size}.png`), r.pngBuf);
     }
 
-    // Write full 10-frame Redbrim.ico & 4-frame RedbrimTray.ico
+    // Write full 10-frame Anzu.ico & 4-frame AnzuTray.ico
     const mainIco = packIco(results);
     const trayIco = packIco(results.filter((r) => TRAY_SIZES.includes(r.size)));
     fs.writeFileSync(MAIN_ICO_PATH, mainIco.buffer);
@@ -576,18 +573,17 @@ async function main() {
       generator: 'eng/build-ico.mjs',
       renderer: path.basename(chromium),
       sources: {
-        iconSvg: { path: 'assets/brand/redbrim-icon.svg', sha256: sha256(iconSvgBuf) },
-        traySvg: { path: 'assets/brand/redbrim-tray.svg', sha256: sha256(traySvgBuf) },
+        iconSvg: { path: 'assets/brand/anzu-icon.svg', sha256: sha256(iconSvgBuf) },
       },
       outputs: {
         mainIco: {
-          path: 'assets/brand/Redbrim.ico',
+          path: 'assets/brand/Anzu.ico',
           sha256: sha256(mainIco.buffer),
           bytes: mainIco.buffer.length,
           frames: mainIco.frames,
         },
         trayIco: {
-          path: 'assets/brand/RedbrimTray.ico',
+          path: 'assets/brand/AnzuTray.ico',
           sha256: sha256(trayIco.buffer),
           bytes: trayIco.buffer.length,
           frames: trayIco.frames,
@@ -595,7 +591,7 @@ async function main() {
       },
       pngs: results.map((r) => ({
         size: r.size,
-        path: `assets/brand/png/redbrim-${r.size}.png`,
+        path: `assets/brand/png/anzu-${r.size}.png`,
         source: r.source,
         bytes: r.pngBuf.length,
         sha256: sha256(r.pngBuf),

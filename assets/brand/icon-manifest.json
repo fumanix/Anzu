@@ -3,19 +3,15 @@
   "renderer": "chrome.exe",
   "sources": {
     "iconSvg": {
-      "path": "assets/brand/redbrim-icon.svg",
-      "sha256": "f2f2fb3026bbd928f758ada4406ea6ea108a7d5f6a8ecc65c0412ede3e460217"
-    },
-    "traySvg": {
-      "path": "assets/brand/redbrim-tray.svg",
-      "sha256": "af699601484b1e92ec4c4f64b8f462ea527bb9078ba2aab86e4c63d2107fdb53"
+      "path": "assets/brand/anzu-icon.svg",
+      "sha256": "5017db0841cf55b0a6ea5dec64efc62b6aeacdea7ea68b5dc9722c224aa174a4"
     }
   },
   "outputs": {
     "mainIco": {
-      "path": "assets/brand/Redbrim.ico",
-      "sha256": "74de1bf1c12fa27a3c3a399f4090210b177c7a476ff295f66e1044c03137fe56",
-      "bytes": 82438,
+      "path": "assets/brand/Anzu.ico",
+      "sha256": "7a27e05c85ab7cc09a91b4cd72334dba3b9ab7af11b458654e97b992291060a2",
+      "bytes": 95909,
       "frames": [
         {
           "size": 16,
@@ -49,49 +45,49 @@
           "size": 40,
           "source": "icon",
           "encoding": "png",
-          "bytes": 2498,
+          "bytes": 2688,
           "offset": 9718
         },
         {
           "size": 48,
           "source": "icon",
           "encoding": "png",
-          "bytes": 3296,
-          "offset": 12216
+          "bytes": 3617,
+          "offset": 12406
         },
         {
           "size": 64,
           "source": "icon",
           "encoding": "png",
-          "bytes": 5062,
-          "offset": 15512
+          "bytes": 5583,
+          "offset": 16023
         },
         {
           "size": 96,
           "source": "icon",
           "encoding": "png",
-          "bytes": 9083,
-          "offset": 20574
+          "bytes": 10526,
+          "offset": 21606
         },
         {
           "size": 128,
           "source": "icon",
           "encoding": "png",
-          "bytes": 13856,
-          "offset": 29657
+          "bytes": 16328,
+          "offset": 32132
         },
         {
           "size": 256,
           "source": "icon",
           "encoding": "png",
-          "bytes": 38925,
-          "offset": 43513
+          "bytes": 47449,
+          "offset": 48460
         }
       ]
     },
     "trayIco": {
-      "path": "assets/brand/RedbrimTray.ico",
-      "sha256": "f0f520bbce9df1928633adc9eaebea995f8b0342bb019748cdcddd354e682e86",
+      "path": "assets/brand/AnzuTray.ico",
+      "sha256": "3988b8521d33405b07627e3c320aea22f4d91d5f013e417482146d586444953f",
       "bytes": 9622,
       "frames": [
         {
@@ -128,24 +124,24 @@
   "pngs": [
     {
       "size": 16,
-      "path": "assets/brand/png/redbrim-16.png",
+      "path": "assets/brand/png/anzu-16.png",
       "source": "tray",
-      "bytes": 606,
-      "sha256": "20443576529b210ad4828353705d64ddf54d8114ca7302b92e8abb06b9e81918",
-      "transparentRatio": 0.4297,
+      "bytes": 696,
+      "sha256": "d061e6e3c1e49d4e485dac0f0d429cc7bf3b5dae1daa98d7a870d1fba8f4a0d9",
+      "transparentRatio": 0.4414,
       "bounds": {
         "minX": 0,
-        "minY": 1,
+        "minY": 2,
         "maxX": 15,
         "maxY": 13
       }
     },
     {
       "size": 20,
-      "path": "assets/brand/png/redbrim-20.png",
+      "path": "assets/brand/png/anzu-20.png",
       "source": "tray",
-      "bytes": 815,
-      "sha256": "2eea01ed97abb18cbb934095035b7db47028a298940923fcc1478f81c5c53321",
+      "bytes": 969,
+      "sha256": "170a20a970a742ae5005a95121f62e6adf0302fba2a22b9e07aca8548d1993e6",
       "transparentRatio": 0.445,
       "bounds": {
         "minX": 0,
@@ -156,39 +152,39 @@
     },
     {
       "size": 24,
-      "path": "assets/brand/png/redbrim-24.png",
+      "path": "assets/brand/png/anzu-24.png",
       "source": "tray",
-      "bytes": 981,
-      "sha256": "7cfe0eb359074af8f3c7f725f8cab851496213a6642302448f4cd640c36346ee",
-      "transparentRatio": 0.4653,
+      "bytes": 1233,
+      "sha256": "b6362fb27f35dc94e7a9a60e2d417f3d66376f48078b0f784e6912e6b04a0da6",
+      "transparentRatio": 0.474,
       "bounds": {
         "minX": 0,
-        "minY": 2,
+        "minY": 3,
         "maxX": 23,
         "maxY": 20
       }
     },
     {
       "size": 32,
-      "path": "assets/brand/png/redbrim-32.png",
+      "path": "assets/brand/png/anzu-32.png",
       "source": "tray",
-      "bytes": 1386,
-      "sha256": "50837ec3ef63f6477ad05a9b6190ce250297ff0047bc0f3fd371e87fc1b1f858",
-      "transparentRatio": 0.4814,
+      "bytes": 1900,
+      "sha256": "8b6a1e14dac65c4c1ef3f4594f5dd0c8f1d3e6af4ebf838c57b5e7c0b835c875",
+      "transparentRatio": 0.4922,
       "bounds": {
         "minX": 0,
-        "minY": 3,
+        "minY": 4,
         "maxX": 30,
         "maxY": 27
       }
     },
     {
       "size": 40,
-      "path": "assets/brand/png/redbrim-40.png",
+      "path": "assets/brand/png/anzu-40.png",
       "source": "icon",
-      "bytes": 2498,
-      "sha256": "055724779f8f053db9bcbe2663d33c97269882958a36abe438cd042bc1abaa57",
-      "transparentRatio": 0.5044,
+      "bytes": 2688,
+      "sha256": "dea3176984fb548a66b2b3aa5f601808fb8f5544cb6f56f2756118d31c581828",
+      "transparentRatio": 0.4994,
       "bounds": {
         "minX": 1,
         "minY": 5,
@@ -198,11 +194,11 @@
     },
     {
       "size": 48,
-      "path": "assets/brand/png/redbrim-48.png",
+      "path": "assets/brand/png/anzu-48.png",
       "source": "icon",
-      "bytes": 3296,
-      "sha256": "d58e9e07417a7ffc396ec0695a000e8f2831269984be4c0b3cd3113431a99cf6",
-      "transparentRatio": 0.5069,
+      "bytes": 3617,
+      "sha256": "a6d026a42a9b4c1890feab1743f7d240f8439254837bae700416256cda211edb",
+      "transparentRatio": 0.5039,
       "bounds": {
         "minX": 1,
         "minY": 6,
@@ -212,11 +208,11 @@
     },
     {
       "size": 64,
-      "path": "assets/brand/png/redbrim-64.png",
+      "path": "assets/brand/png/anzu-64.png",
       "source": "icon",
-      "bytes": 5062,
-      "sha256": "6a8b6b0d6a45cb04f6e7a8fc913c315af0c042d90d44666185eb6e29d476a48b",
-      "transparentRatio": 0.5173,
+      "bytes": 5583,
+      "sha256": "eedb2ee5a49e290a5426e80410576d2e2812608a6bf80ef66feef3543272587e",
+      "transparentRatio": 0.5151,
       "bounds": {
         "minX": 1,
         "minY": 8,
@@ -226,11 +222,11 @@
     },
     {
       "size": 96,
-      "path": "assets/brand/png/redbrim-96.png",
+      "path": "assets/brand/png/anzu-96.png",
       "source": "icon",
-      "bytes": 9083,
-      "sha256": "330658a28555a322089d781206d92b146c234988a40c567d8847b7adb56c288e",
-      "transparentRatio": 0.5242,
+      "bytes": 10526,
+      "sha256": "15587d96531b0fd85b881b9ffce0f19be128b5274f793ef81d11a088bf838482",
+      "transparentRatio": 0.5221,
       "bounds": {
         "minX": 2,
         "minY": 12,
@@ -240,11 +236,11 @@
     },
     {
       "size": 128,
-      "path": "assets/brand/png/redbrim-128.png",
+      "path": "assets/brand/png/anzu-128.png",
       "source": "icon",
-      "bytes": 13856,
-      "sha256": "4f776c3203c036f7efd7fe8506047725ac75b53e4374d93e659db4a4f4615a2c",
-      "transparentRatio": 0.5269,
+      "bytes": 16328,
+      "sha256": "d34f385c3824c1dfae9639640baabdcbb8d346de71292d167ecb165e48350e11",
+      "transparentRatio": 0.5251,
       "bounds": {
         "minX": 3,
         "minY": 17,
@@ -254,11 +250,11 @@
     },
     {
       "size": 256,
-      "path": "assets/brand/png/redbrim-256.png",
+      "path": "assets/brand/png/anzu-256.png",
       "source": "icon",
-      "bytes": 38925,
-      "sha256": "3659814fff3167a6315881fcaaf03ccc14b55e5a8957a2f62398f267ca198f82",
-      "transparentRatio": 0.5322,
+      "bytes": 47449,
+      "sha256": "3c65b6f50665522bb47b4d0874be4740fcb81bfc2cdb81ba61bfa0e4d20825cb",
+      "transparentRatio": 0.5305,
       "bounds": {
         "minX": 7,
         "minY": 34,

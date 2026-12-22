@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
-$app = "$repo\src\Redbrim.App"
+$app = "$repo\src\Anzu.App"
 $version = ([xml](Get-Content -Raw -LiteralPath "$repo\src\Directory.Build.props")).Project.PropertyGroup.Version
 if ($version -notmatch '^\d+\.\d+\.\d+(-preview\.\d+)?$') { throw 'Unexpected version' }
 if (!$Thumbprint) { $Thumbprint = & "$PSScriptRoot\New-DevelopmentCertificate.ps1" }

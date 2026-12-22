@@ -24,7 +24,7 @@ DisableProgramGroupPage=yes
 AllowUNCPath=no
 AllowRootDirectory=no
 UninstallDisplayIcon={app}\Anzu.exe
-SetupIconFile=..\assets\brand\RedbrimTray.ico
+SetupIconFile=..\assets\brand\Anzu.ico
 WizardStyle=modern dynamic
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -145,9 +145,6 @@ begin
     WizardForm.WelcomeLabel2.Caption := '此向导将为这台电脑上的所有用户安装 Anzu。' + #13#10#13#10 +
       '此电脑需要 x64 .NET 10 桌面运行时。点击“安装”后将从微软下载约 57.2 MiB，校验后安装。' + #13#10#13#10 +
       '如需离线安装，请先安装微软桌面运行时。';
-  if RegKeyExists(HKLM64,'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Redbrim.Desktop_is1') then
-    WizardForm.WelcomeLabel2.Caption := '检测到旧版 Redbrim。为避免 Alt + Space 冲突，请先从托盘退出旧版。Anzu 单独安装，会保留旧版和原有数据。' + #13#10#13#10 +
-      WizardForm.WelcomeLabel2.Caption;
 end;
 
 function SafePluginPath(Path: String; IsDirectory: Boolean): Boolean;
