@@ -36,6 +36,12 @@ internal static partial class Program
     [STAThread]
     private static int Main()
     {
+        if (Environment.GetCommandLineArgs().Contains("--hold-image"))
+        {
+            Console.WriteLine("ready");
+            Console.ReadLine();
+            return 0;
+        }
         if (Environment.GetCommandLineArgs().Contains("--owned-test-window")) return OwnedTestWindow();
         var host=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
         var result=1;
@@ -56,6 +62,8 @@ internal static partial class Program
     private static async Task VerifyAsync()
     {
         LocalStore.Root=Directory.CreateTempSubdirectory("Anzu.UI.Tests-").FullName;
+        VerifyUpdatePayload();
+        await VerifyUpdateInstallAsync();
         VerifyExplorerDirectory();
         var state=Path.Combine(LocalStore.Root,"state","Usage.json");
         Directory.CreateDirectory(Path.GetDirectoryName(state)!);

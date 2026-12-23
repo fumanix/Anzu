@@ -17,7 +17,9 @@ internal sealed class PreferencesModel
     public Func<bool?> GetStartup { get; init; } = () => false;
     public required Action Changed { get; init; }
     public required Func<bool> ClearHistory { get; init; }
-    public Action<Version> OpenDownload { get; init; } = PreferencesWindow.OpenInstallerLink;
+    public Version? AvailableUpdate { get; init; }
+    public Func<Version,IProgress<int>,CancellationToken,Task> InstallUpdate { get; init; } = AppUpdates.InstallAsync;
+    public Action UpdateReady { get; init; } = () => {};
     public Func<CancellationToken,Task<Version>> CheckLatest { get; init; } = AppUpdates.LatestAsync;
     public required Func<Task<string>> DescribeSources { get; init; }
 }
@@ -36,6 +38,8 @@ internal partial class PreferencesWindow : Window
     {
         this.model = model;
         InitializeComponent();
+        if (model.AvailableUpdate is { } latest) OfferUpdate(latest);
+        Closing += (_, e) => { if (InstallingUpdate) e.Cancel = true; };
         Deactivated += (_, _) => CancelRecording();
         Closed += (_, _) => { diagnosis++; CancelUpdateCheck(); };
         AddTab(0, "\uE713", "#A5ACB6", "#636975");
@@ -94,6 +98,11 @@ internal partial class PreferencesWindow : Window
 
     private void SelectPage(object sender, SelectionChangedEventArgs e)
     {
+        if (InstallingUpdate)
+        {
+            Navigation.SelectedIndex = 4;
+            return;
+        }
         RenderPage();
     }
 

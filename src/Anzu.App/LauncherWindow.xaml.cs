@@ -37,6 +37,7 @@ internal partial class LauncherWindow : Window, IDisposable
     public LauncherWindow(Options opts, bool integrateDesktop=true)
     {
         options=opts;
+        monitorUpdates=integrateDesktop;
         plugins=new AppPlugins(opts,programs.ShortcutName,()=>explorerDirectory?.Value);
         InitializeComponent();
         desktop=new Desktop(this,integrateDesktop);
@@ -78,6 +79,7 @@ internal partial class LauncherWindow : Window, IDisposable
     internal void Start(bool silent)
     {
         ready=programs.InitializeAsync(lifetime.Token);
+        ScheduleUpdateChecks();
         var problem=desktop.SetHotkey(options.Hotkey);
         if (problem!=null)
         {
@@ -172,6 +174,7 @@ internal partial class LauncherWindow : Window, IDisposable
     public void OpenPreferences()=>OpenSettings(false);
     public void CheckUpdates()
     {
+        if (InstallingUpdate) return;
         OpenSettings(false);
         if (preferences is not { } page) return;
         page.Navigation.SelectedIndex=4;
@@ -191,9 +194,17 @@ internal partial class LauncherWindow : Window, IDisposable
         var currentService=options.TranslationService;
         preferences=new PreferencesWindow(new PreferencesModel
         {
+            AvailableUpdate=KnownUpdate,
+            CheckLatest=CheckLatestAsync,
+            UpdateReady=()=>
+            {
+                RestartAfterUpdate=true;
+                Application.Current.Shutdown();
+            },
             Plugins=plugins, Options=options, SetHotkey=desktop.SetHotkey, SetStartup=Desktop.SetStartup, GetStartup=Desktop.GetStartup,
             Changed=()=>
             {
+                ScheduleUpdateChecks();
                 options.ApplyTheme();
                 if (!LocalStore.Save(options)) desktop.Notify("设置仅在本次运行中生效，请检查目录权限。");
                 if (Sources!=sources) { sourceEpoch++; sources=Sources; }
@@ -211,7 +222,7 @@ internal partial class LauncherWindow : Window, IDisposable
             var trial=preferences?.TrialRequested==true;
             preferences=null;
             suspended=false;
-            if (disposing || !resume && !trial) return;
+            if (disposing || RestartAfterUpdate || !resume && !trial) return;
             _ = Dispatcher.InvokeAsync(()=>
             {
                 if (disposing) return;
@@ -287,6 +298,7 @@ internal partial class LauncherWindow : Window, IDisposable
         SystemEvents.UserPreferenceChanged-=SystemChanged;
         CompositionTarget.Rendering-=Presented;
         lifetime.Cancel();
+        updateSchedule?.Cancel();
         search?.Cancel();
         search?.Dispose();
         programs.Dispose();

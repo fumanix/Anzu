@@ -62,7 +62,7 @@
 3. 点击“刷新”，核对名称、关键词和域名后打开开关。安装和刷新都不会执行插件动作。
 4. 按 Alt + Space，输入关键词、空格和内容。按 Enter 复制文字或确认在浏览器中搜索。
 
-**第一次试用**　点击“添加示例”即可在本机创建下列两个文件夹，无需联网。已有同名目录会跳过。也可以[下载模板 ZIP](https://github.com/fumanix/Anzu/releases/download/v0.0.5/Anzu-Plugin-Templates-0.0.5.zip)，将其中两个文件夹直接解压到插件目录。
+**第一次试用**　点击“添加示例”即可在本机创建下列两个文件夹，无需联网。已有同名目录会跳过。也可以[下载模板 ZIP](https://github.com/fumanix/Anzu/releases/download/v0.0.6/Anzu-Plugin-Templates-0.0.6.zip)，将其中两个文件夹直接解压到插件目录。
 
 ```text
 %LOCALAPPDATA%\Anzu\plugins\

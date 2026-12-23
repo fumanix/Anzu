@@ -127,6 +127,7 @@ internal sealed class Desktop : IDisposable
         }
         if (msg==TrayEvent)
         {
+            if (l==0x405 && window.KnownUpdate!=null) window.ShowUpdate();
             if (l==0x202) window.OpenPreferences();
             if (l==0x205)
             {
@@ -139,9 +140,10 @@ internal sealed class Desktop : IDisposable
                 }
                 Item("唤起 Anzu",()=>window.Wake());
                 Item("偏好设置…",window.OpenPreferences);
-                Item("检查更新…",window.CheckUpdates);
+                if (window.KnownUpdate is {} latest) Item($"发现新版本 {latest}…",window.ShowUpdate);
+                else Item("检查更新…",window.CheckUpdates);
                 menu.Items.Add(new Separator());
-                Item("退出 Anzu",()=>Application.Current.Shutdown());
+                if (!window.InstallingUpdate) Item("退出 Anzu",()=> { if (!window.InstallingUpdate) Application.Current.Shutdown(); });
                 SetForegroundWindow(hwnd);
                 menu.IsOpen=true;
             }

@@ -17,6 +17,9 @@ internal sealed class Options
     public bool Directory { get; set; } = true;
     public bool Calculator { get; set; } = true;
     public bool Everything { get; set; }
+    public bool AutoCheckUpdates { get; set; } = true;
+    public DateTimeOffset? LastUpdateCheck { get; set; }
+    public string? AvailableUpdate { get; set; }
     public HashSet<string> DisabledPlugins { get; set; } = new();
     public Dictionary<string,string> EnabledExternalPlugins { get; set; } = new();
     public Dictionary<string,string> CommandKeywords { get; set; } = new();

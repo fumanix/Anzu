@@ -4,14 +4,14 @@
   "sources": {
     "iconSvg": {
       "path": "assets/brand/anzu-icon.svg",
-      "sha256": "5017db0841cf55b0a6ea5dec64efc62b6aeacdea7ea68b5dc9722c224aa174a4"
+      "sha256": "90eb09df07145936b3a9856083cb07f01c99a63c567b82039f87baa80d1db108"
     }
   },
   "outputs": {
     "mainIco": {
       "path": "assets/brand/Anzu.ico",
-      "sha256": "7a27e05c85ab7cc09a91b4cd72334dba3b9ab7af11b458654e97b992291060a2",
-      "bytes": 95909,
+      "sha256": "ead361b63ae430ed16d775c8a45ef2bbb1ae1a3ae8649860c3d71bd56b170279",
+      "bytes": 95650,
       "frames": [
         {
           "size": 16,
@@ -45,49 +45,49 @@
           "size": 40,
           "source": "icon",
           "encoding": "png",
-          "bytes": 2688,
+          "bytes": 2748,
           "offset": 9718
         },
         {
           "size": 48,
           "source": "icon",
           "encoding": "png",
-          "bytes": 3617,
-          "offset": 12406
+          "bytes": 3645,
+          "offset": 12466
         },
         {
           "size": 64,
           "source": "icon",
           "encoding": "png",
-          "bytes": 5583,
-          "offset": 16023
+          "bytes": 5665,
+          "offset": 16111
         },
         {
           "size": 96,
           "source": "icon",
           "encoding": "png",
-          "bytes": 10526,
-          "offset": 21606
+          "bytes": 10572,
+          "offset": 21776
         },
         {
           "size": 128,
           "source": "icon",
           "encoding": "png",
-          "bytes": 16328,
-          "offset": 32132
+          "bytes": 16358,
+          "offset": 32348
         },
         {
           "size": 256,
           "source": "icon",
           "encoding": "png",
-          "bytes": 47449,
-          "offset": 48460
+          "bytes": 46944,
+          "offset": 48706
         }
       ]
     },
     "trayIco": {
       "path": "assets/brand/AnzuTray.ico",
-      "sha256": "3988b8521d33405b07627e3c320aea22f4d91d5f013e417482146d586444953f",
+      "sha256": "f59eb7c9791b846da46d9a8cf01898671933b20ce82ec2a3c2de8c6b37ae3a7d",
       "bytes": 9622,
       "frames": [
         {
@@ -126,8 +126,8 @@
       "size": 16,
       "path": "assets/brand/png/anzu-16.png",
       "source": "tray",
-      "bytes": 696,
-      "sha256": "d061e6e3c1e49d4e485dac0f0d429cc7bf3b5dae1daa98d7a870d1fba8f4a0d9",
+      "bytes": 708,
+      "sha256": "bfe9007131cee2f4eb09172b84ad05de50785ddbb654e76dea0cbe75c88f0203",
       "transparentRatio": 0.4414,
       "bounds": {
         "minX": 0,
@@ -140,8 +140,8 @@
       "size": 20,
       "path": "assets/brand/png/anzu-20.png",
       "source": "tray",
-      "bytes": 969,
-      "sha256": "170a20a970a742ae5005a95121f62e6adf0302fba2a22b9e07aca8548d1993e6",
+      "bytes": 995,
+      "sha256": "ed04d75ba1ce2587d13e9f7bb864406c7a2df117b3f0a48e6ad4a3d60acb1ef5",
       "transparentRatio": 0.445,
       "bounds": {
         "minX": 0,
@@ -154,8 +154,8 @@
       "size": 24,
       "path": "assets/brand/png/anzu-24.png",
       "source": "tray",
-      "bytes": 1233,
-      "sha256": "b6362fb27f35dc94e7a9a60e2d417f3d66376f48078b0f784e6912e6b04a0da6",
+      "bytes": 1256,
+      "sha256": "ec73835565c205b656e373155a9c4ba4b6fb691e5e1e0e5e4816d5e39315d4cd",
       "transparentRatio": 0.474,
       "bounds": {
         "minX": 0,
@@ -168,8 +168,8 @@
       "size": 32,
       "path": "assets/brand/png/anzu-32.png",
       "source": "tray",
-      "bytes": 1900,
-      "sha256": "8b6a1e14dac65c4c1ef3f4594f5dd0c8f1d3e6af4ebf838c57b5e7c0b835c875",
+      "bytes": 1932,
+      "sha256": "fa2501cf55c4c77909dc5ac646594df21e4d175b2f2ec9b368ec7719bb2105e1",
       "transparentRatio": 0.4922,
       "bounds": {
         "minX": 0,
@@ -182,8 +182,8 @@
       "size": 40,
       "path": "assets/brand/png/anzu-40.png",
       "source": "icon",
-      "bytes": 2688,
-      "sha256": "dea3176984fb548a66b2b3aa5f601808fb8f5544cb6f56f2756118d31c581828",
+      "bytes": 2748,
+      "sha256": "4f27571177cb29785fdeb62f1be0fb32ac56a1a346a4ce6da16baba942e54314",
       "transparentRatio": 0.4994,
       "bounds": {
         "minX": 1,
@@ -196,8 +196,8 @@
       "size": 48,
       "path": "assets/brand/png/anzu-48.png",
       "source": "icon",
-      "bytes": 3617,
-      "sha256": "a6d026a42a9b4c1890feab1743f7d240f8439254837bae700416256cda211edb",
+      "bytes": 3645,
+      "sha256": "024b9d5ae83d0e5def92b0ad2d6dd0a89848f6c7f28dc0359a91e73a61464b05",
       "transparentRatio": 0.5039,
       "bounds": {
         "minX": 1,
@@ -210,8 +210,8 @@
       "size": 64,
       "path": "assets/brand/png/anzu-64.png",
       "source": "icon",
-      "bytes": 5583,
-      "sha256": "eedb2ee5a49e290a5426e80410576d2e2812608a6bf80ef66feef3543272587e",
+      "bytes": 5665,
+      "sha256": "c9501ddd36924c1b22bfb6639974e627ca50a25151fe72dfe233f0a260a1e663",
       "transparentRatio": 0.5151,
       "bounds": {
         "minX": 1,
@@ -224,8 +224,8 @@
       "size": 96,
       "path": "assets/brand/png/anzu-96.png",
       "source": "icon",
-      "bytes": 10526,
-      "sha256": "15587d96531b0fd85b881b9ffce0f19be128b5274f793ef81d11a088bf838482",
+      "bytes": 10572,
+      "sha256": "0232a034ed1c7b642b455cbf1d67a48847caa481e703ebaf57e244710b8565e5",
       "transparentRatio": 0.5221,
       "bounds": {
         "minX": 2,
@@ -238,8 +238,8 @@
       "size": 128,
       "path": "assets/brand/png/anzu-128.png",
       "source": "icon",
-      "bytes": 16328,
-      "sha256": "d34f385c3824c1dfae9639640baabdcbb8d346de71292d167ecb165e48350e11",
+      "bytes": 16358,
+      "sha256": "04a8907ad4e3a5d9f5ad3249fdb1dd55f2213a9eacd2dceae4e29f26d7309046",
       "transparentRatio": 0.5251,
       "bounds": {
         "minX": 3,
@@ -252,8 +252,8 @@
       "size": 256,
       "path": "assets/brand/png/anzu-256.png",
       "source": "icon",
-      "bytes": 47449,
-      "sha256": "3c65b6f50665522bb47b4d0874be4740fcb81bfc2cdb81ba61bfa0e4d20825cb",
+      "bytes": 46944,
+      "sha256": "65ed7dd01a30e8d6fe5ac1ced78c0276e7d8ddf0c589c334369a72df9dfa84c2",
       "transparentRatio": 0.5305,
       "bounds": {
         "minX": 7,
