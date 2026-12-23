@@ -17,7 +17,8 @@ internal sealed class Row(Hit item,bool pinned) : INotifyPropertyChanged
     public string Title => item.Name;
     public int TitleSize => item.Kind==Kind.Number ? 20 : 16;
     public string Pin => pinned ? "\uE718" : "";
-    public bool CanExpand => item.Kind!=Kind.Action && item.Plugin?.Actions.Count!=0;
+    public bool IsCommand => item.CommandId!=null;
+    public bool CanExpand => !IsCommand && item.Kind!=Kind.Action && item.Plugin?.Actions.Count!=0;
     public string Glyph => item.Kind switch
     {
         Kind.Plugin => item.Plugin!.Glyph,
@@ -58,7 +59,7 @@ internal sealed class Row(Hit item,bool pinned) : INotifyPropertyChanged
         Notify(nameof(Hint));
     }
     public Visibility GlyphVisibility => Icon==null ? Visibility.Visible : Visibility.Collapsed;
-    public ImageSource? Icon { get; private set; }
+    public ImageSource? Icon { get; private set; } = item.CommandId is {} id ? CommandArt.Get(id) : null;
     public bool LoadingIcon { get; set; }
     public void SetIcon(ImageSource? image)
     {

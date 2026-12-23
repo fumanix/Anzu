@@ -10,7 +10,7 @@ internal partial class LauncherWindow
     private (PluginAction Action,PluginSlot Slot,string Input)? pendingPower;
     private bool confirmSelected;
 
-    private void ShowPowerPrompt(PluginAction action,PluginSlot slot)
+    private void ShowPowerPrompt(PluginAction action,PluginSlot slot,string id)
     {
         var input=beforeActions?.Text??Query.Text;
         if (target!=null)
@@ -21,7 +21,8 @@ internal partial class LauncherWindow
             InputState();
         }
         pendingPower=(action,slot,input);
-        PowerWarning.Text=action.Confirmation;
+        PowerIcon.Source=CommandArt.Get(id);
+        PowerWarning.Text=id=="reboot" ? "现在重启计算机？" : "现在关闭计算机？";
         ConfirmPower.Content=action.Title;
         SelectConfirmation(false);
         PowerPrompt.Visibility=Visibility.Visible;
@@ -35,8 +36,10 @@ internal partial class LauncherWindow
         confirmSelected=yes;
         void Select(Button button,bool selected)
         {
-            button.SetResourceReference(BackgroundProperty,selected?"AccentBrush":"PrefsControlBrush");
-            button.SetResourceReference(ForegroundProperty,selected?"SelectedTextBrush":"TextBrush");
+            bool danger=button==ConfirmPower;
+            button.SetResourceReference(BackgroundProperty,selected?"AccentBrush":danger?"DangerSurfaceBrush":"PrefsControlBrush");
+            button.SetResourceReference(ForegroundProperty,selected?"SelectedTextBrush":danger?"DangerTextBrush":"TextBrush");
+            button.SetResourceReference(BorderBrushProperty,selected?"LinkCaretBrush":"SeparatorBrush");
         }
         Select(CancelPower,!yes);
         Select(ConfirmPower,yes);
@@ -48,10 +51,10 @@ internal partial class LauncherWindow
         PowerPrompt.Visibility=Visibility.Collapsed;
     }
 
-    private bool HandlePowerKey(Key key,bool repeat)
+    internal bool HandlePowerKey(Key key,bool repeat,ModifierKeys modifiers)
     {
-        if (key is not (Key.Escape or Key.Enter or Key.Left or Key.Right or Key.Tab)) return false;
-        if (repeat || Keyboard.Modifiers!=ModifierKeys.None) return true;
+        if (pendingPower==null || key is not (Key.Escape or Key.Enter or Key.Left or Key.Right or Key.Tab)) return false;
+        if (repeat || modifiers!=ModifierKeys.None) return true;
         if (key==Key.Escape || key==Key.Enter && !confirmSelected) Refresh();
         else if (key==Key.Enter) ConfirmPowerRequest();
         else SelectConfirmation(key==Key.Right || key==Key.Tab && !confirmSelected);

@@ -9,8 +9,8 @@ AppPublisher=Anzu
 #ifdef DevelopmentSigning
 SignTool=AnzuDev
 SignedUninstaller=yes
-AppVerName=Anzu {#AppVer}（自签名）
 #endif
+UninstallDisplayName=Anzu
 ; The small x86 wizard runs in 64-bit install mode and installs the x64 application.
 SetupArchitecture=x86
 ArchitecturesAllowed=x64compatible

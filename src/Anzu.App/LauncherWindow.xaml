@@ -7,6 +7,7 @@
  FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" Foreground="{DynamicResource TextBrush}">
  <Window.Resources>
   <Style TargetType="Button">
+   <Setter Property="Background" Value="Transparent"/>
    <Setter Property="Focusable" Value="False"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Foreground" Value="{DynamicResource LinkCaretBrush}"/>
@@ -19,6 +20,24 @@
       </Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="PowerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="FontSize" Value="14"/>
+   <Setter Property="Width" Value="65"/>
+   <Setter Property="Height" Value="38"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border CornerRadius="7" Background="{TemplateBinding Background}" BorderThickness="2" BorderBrush="{TemplateBinding BorderBrush}">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource TextBrush}"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".75"/></Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
@@ -76,8 +95,7 @@
      </ListBox.Template>
      <ListBox.ItemContainerStyle>
       <Style TargetType="ListBoxItem">
-       <Setter Property="Background" Value="Transparent"/>
-    <Setter Property="Focusable" Value="False"/>
+       <Setter Property="Focusable" Value="False"/>
        <Setter Property="Height" Value="52"/>
        <Setter Property="Background" Value="Transparent"/>
        <Setter Property="Template">
@@ -107,7 +125,7 @@
         <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
          <DockPanel>
           <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="{Binding Pin}" FontSize="12"/>
-          <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}" FontSize="{Binding TitleSize}" FontWeight="Medium" TextTrimming="CharacterEllipsis" LineHeight="21"/>
+          <TextBlock x:Name="TitleLine" Text="{Binding Title}" ToolTip="{Binding Title}" FontSize="{Binding TitleSize}" FontWeight="Medium" TextTrimming="CharacterEllipsis" LineHeight="21"/>
          </DockPanel>
          <TextBlock x:Name="SubtitleLine" Text="{Binding Subtitle}" ToolTip="{Binding Subtitle}" Style="{StaticResource Secondary}" FontSize="12" LineHeight="17"/>
         </StackPanel>
@@ -117,6 +135,17 @@
         </Grid>
        </Grid>
        <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsCommand}" Value="True">
+         <Setter TargetName="TitleLine" Property="FontWeight" Value="SemiBold"/>
+         <Setter TargetName="SubtitleLine" Property="FontSize" Value="12.5"/>
+        </DataTrigger>
+        <MultiDataTrigger>
+         <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding IsCommand}" Value="True"/>
+          <Condition Binding="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+         </MultiDataTrigger.Conditions>
+         <Setter TargetName="Number" Property="Text" Value="Enter"/>
+        </MultiDataTrigger>
         <DataTrigger Binding="{Binding Subtitle}" Value="">
          <Setter TargetName="SubtitleLine" Property="Visibility" Value="Collapsed"/>
         </DataTrigger>
@@ -132,14 +161,19 @@
       </DataTemplate>
      </ListBox.ItemTemplate>
     </ListBox>
-    <Border x:Name="PowerPrompt" Visibility="Collapsed" Padding="18,14" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0">
+    <Border x:Name="PowerPrompt" Visibility="Collapsed" Padding="18,14" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0"
+            Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="0,0,13,13" MinHeight="80">
      <DockPanel>
+      <Image x:Name="PowerIcon" Width="33" Height="33" Margin="0,0,13,0"/>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-       <Button x:Name="CancelPower" Content="取消" Padding="16,7" Click="CancelPowerClick"/>
-       <Button x:Name="ConfirmPower" Padding="16,7" Margin="8,0,0,0" Click="ConfirmPowerClick"/>
+       <Button x:Name="CancelPower" Style="{StaticResource PowerButton}" Content="取消" Click="CancelPowerClick"/>
+       <Button x:Name="ConfirmPower" Style="{StaticResource PowerButton}" Margin="12,0,0,0" Click="ConfirmPowerClick"/>
       </StackPanel>
-      <TextBlock x:Name="PowerWarning" Margin="0,0,14,0" FontSize="15" TextWrapping="Wrap" VerticalAlignment="Center"
-                 AutomationProperties.LiveSetting="Assertive"/>
+      <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+       <TextBlock x:Name="PowerWarning" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"/>
+       <TextBlock Text="请先保存工作，未保存的内容可能会丢失。" FontSize="12.5" Margin="0,2,0,0"
+                  Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+      </StackPanel>
      </DockPanel>
     </Border>
     <Border x:Name="Feedback" Visibility="Collapsed" Padding="16,10" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0">

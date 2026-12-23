@@ -17,31 +17,51 @@ internal partial class PreferencesWindow
 
     private void VersionPanel()
     {
-        var line = new DockPanel { Margin = new Thickness(0, 0, 0, 18) };
-        var logo = Hat(96, 56);
-        logo.Margin = new Thickness(0, 0, 14, 0);
-        line.Children.Add(logo);
+        var brand = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 32) };
+        brand.Children.Add(Hat(256, 110));
+        var title = LabelText("Anzu", 28);
+        title.FontWeight = FontWeights.SemiBold;
+        title.HorizontalAlignment = HorizontalAlignment.Center;
+        brand.Children.Add(title);
+        var version = Note($"版本 {AppUpdates.Current}　·　Windows x64");
+        version.FontSize = 14;
+        brand.Children.Add(version);
+        PageBody.Children.Add(brand);
+
         UpdateButton = CommandButton("检查更新", () => _ = CheckUpdatesAsync());
-        UpdateButton.MinWidth=96;
-        DockPanel.SetDock(UpdateButton,Dock.Right);
-        line.Children.Add(UpdateButton);
-        var labels = new StackPanel { VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(0,0,8,0) };
-        var title=LabelText("Anzu  " + AppUpdates.Current, 18);
-        title.FontWeight=FontWeights.SemiBold;
-        labels.Children.Add(title);
-        UpdateStatus=Note("Windows x64");
+        UpdateButton.MinWidth = 92;
+        UpdateStatus = Note("仅在点击“立即更新”后下载，安装完成将重启 Anzu。");
         AutomationProperties.SetLiveSetting(UpdateStatus, AutomationLiveSetting.Polite);
-        labels.Children.Add(UpdateStatus);
-        line.Children.Add(labels);
-        PageBody.Children.Add(line);
+        var updates = Row("软件更新", "", UpdateButton, UpdateStatus);
         const string titleText = "自动检查更新";
-        Group(Row(titleText, "每天检查一次。点击“立即更新”后才下载，安装完成后自动重启 Anzu。",
+        var auto = Row(titleText, "每天检查一次，有新版本时通知我。",
             Toggle(titleText, Settings.AutoCheckUpdates, (_, enabled) =>
             {
                 Settings.AutoCheckUpdates = enabled;
                 model.Changed();
-            })));
-        if (available!=null) ShowAvailable(available);
+            }));
+        auto.MinHeight = updates.MinHeight = 66;
+        Group(auto, updates);
+        var links = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 34, 0, 0) };
+        void AddLink(string name, string url)
+        {
+            var button = LinkButton(name + "  ↗", () =>
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+                {
+                    MessageBox.Show(this, "无法打开默认浏览器，请访问 " + url, "Anzu");
+                }
+            });
+            button.ToolTip = url;
+            button.Margin = new Thickness(10, 0, 10, 0);
+            links.Children.Add(button);
+        }
+        AddLink("GitHub", "https://github.com/fumanix/Anzu");
+        AddLink("版本记录", AppUpdates.Releases);
+        PageBody.Children.Add(links);
+        if (available != null) ShowAvailable(available);
     }
 
     internal void OfferUpdate(Version latest)
@@ -57,7 +77,8 @@ internal partial class PreferencesWindow
     {
         UpdateButton.IsEnabled=true;
         UpdateButton.Content="立即更新";
-        UpdateStatus.Text=$"发现新版本 {version}";
+        Promote(UpdateButton);
+        UpdateStatus.Text=$"发现新版本 {version}，更新完成后自动重启 Anzu。";
     }
 
     private void CancelUpdateCheck()

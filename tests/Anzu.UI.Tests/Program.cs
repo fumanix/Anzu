@@ -277,7 +277,68 @@ internal static partial class Program
             prefs.Navigation.SelectedIndex=i;
             await Task.Delay(135);
             Save(prefs,"prefs"+i);
-            Check(prefs.PageBody.Children.Count>0 && prefs.ActualWidth==716 && prefs.ActualHeight==446 && prefs.Scroll.ScrollableHeight<1,"preferences "+i+" scroll="+prefs.Scroll.ScrollableHeight);
+            Check(prefs.PageBody.Children.Count>0 && prefs.ActualWidth==Math.Min(864,prefs.MaxWidth) &&
+                  prefs.ActualHeight==Math.Min(608,prefs.MaxHeight) && (prefs.ActualHeight<608 || prefs.Scroll.ScrollableHeight<1),
+                  "preferences "+i+" scroll="+prefs.Scroll.ScrollableHeight);
+        }
+        options.Theme="Light"; options.ApplyTheme();
+        for (int i=0;i<5;i++)
+        {
+            prefs.Navigation.SelectedIndex=i;
+            await Task.Delay(90);
+            Save(prefs,"prefs-light-"+i);
+            void PressKey(UIElement target, Key key) =>
+                target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(prefs),Environment.TickCount,key)
+                    { RoutedEvent=Keyboard.PreviewKeyDownEvent });
+            void ClickSetting(string name) => Descendants<Button>(prefs.PageBody)
+                .Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)==name || b.Content as string==name)
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (i==0)
+            {
+                ClickSetting("录制全局唤起热键");
+                Save(prefs,"prefs-hotkey");
+                Check(prefs.Overlay.IsVisible && !prefs.SettingsPane.IsEnabled,"hotkey recording isolates preferences");
+                PressKey(prefs,Key.Escape);
+                Check(!prefs.Overlay.IsVisible && prefs.SettingsPane.IsEnabled && options.Hotkey=="Alt+Space","cancel retains hotkey");
+                ClickSetting("清理记录…");
+                Check(prefs.Overlay.IsVisible,"clearing history requires confirmation");
+                PressKey(prefs,Key.Escape);
+                ClickSetting("深色");
+                ClickSetting("绯红");
+                Check(options.Theme=="Dark" && options.Accent=="Crimson","theme and accent change in place");
+                ClickSetting("浅色");
+                ClickSetting("经典蓝");
+            }
+            if (i==2)
+            {
+                var drawings=Descendants<Image>(prefs.PageBody).Select(icon=>icon.Source).ToArray();
+                Check(drawings.Length==7 && drawings.Distinct().Count()==7 &&
+                    drawings.All(icon=>icon is DrawingImage && icon.IsFrozen),"seven distinct vector command icons");
+                var fields=Descendants<TextBox>(prefs.PageBody).ToArray();
+                Check(fields.Length==7 && fields.All(box=>CommandArt.Get(box.Text)!=null),"keyword fields match command art");
+                var field=fields.Single(b=>b.Text=="cmd");
+                field.Text="psh";
+                PressKey(field,Key.Enter);
+                Check(field.Text=="cmd" && !options.CommandKeywords.ContainsKey("cmd"),"conflicting keyword restored");
+                field.Text="term";
+                PressKey(field,Key.Enter);
+                Check(options.CommandKeywords["cmd"]=="term","edited keyword applied on Enter");
+                field.Text="cmd";
+                PressKey(field,Key.Enter);
+                ClickSetting("预览命令效果");
+                await Task.Delay(90);
+                prefs.UpdateLayout();
+                Save(prefs,"command-preview");
+                Check(Descendants<TextBlock>(prefs.PageBody).Any(t=>t.Text=="以管理员身份打开命令提示符"),"preview includes elevated command");
+                ClickSetting("shutdown");
+                await Task.Delay(90);
+                Check(Descendants<TextBlock>(prefs.PageBody).Any(t=>t.Text=="按 Enter 后需要再次确认"),"power preview only shows a warning");
+                PressKey(prefs,Key.Escape);
+                Check(Descendants<TextBox>(prefs.PageBody).Count()==7,"Escape returns to commands");
+                ClickSetting("预览命令效果");
+                prefs.UpdateLayout();
+                Check(!Descendants<TextBox>(prefs.PageBody).Any() && !Descendants<CheckBox>(prefs.PageBody).Any(),"command examples are read-only");
+            }
         }
         prefs.Navigation.SelectedIndex=3;
         await Task.Delay(130);

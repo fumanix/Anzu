@@ -60,7 +60,7 @@ public sealed class CommandPlugin : ICommandPlugin
             if (!ValidFileName(argument))
                 return new([], $"请输入有效文件名，例如 {Keyword} 笔记.txt");
             var path = Path.Combine(folder, argument);
-            return Row("新建 " + argument, folder, "\uE8A5", () =>
+            return Row("新建文件　" + argument, path, "\uE8A5", () =>
             {
                 using var file = File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             }, filePath: path);
@@ -71,7 +71,7 @@ public sealed class CommandPlugin : ICommandPlugin
         {
             var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "shutdown.exe"),
                 id == "shutdown" ? "/s /t 0" : "/r /t 0") { CreateNoWindow = true };
-            return Row(Name, Description, id == "shutdown" ? "\uE7E8" : "\uE777",
+            return Row(id == "shutdown" ? "关机" : "重启计算机", "按 Enter 后需要再次确认", id == "shutdown" ? "\uE7E8" : "\uE777",
                 () => start(info), $"确定要立即{Name}吗？请先保存所有工作。");
         }
 
@@ -88,7 +88,8 @@ public sealed class CommandPlugin : ICommandPlugin
             Verb = admin ? "runas" : "open",
             Arguments = cmd ? "/d" : "-NoProfile"
         };
-        return Row(Name, directory, "\uE756", () => start(terminal));
+        var title = (admin ? "以管理员身份打开" : "打开") + (cmd ? "命令提示符" : " PowerShell");
+        return Row(title, directory, "\uE756", () => start(terminal));
     }
 
     private PluginResult Row(string title, string detail, string glyph, Action execute,

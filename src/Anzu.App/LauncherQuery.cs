@@ -20,6 +20,7 @@ internal sealed record Hit(string Key,string Name,string Detail,Kind Kind,string
     ProgramHit? App=null,string? Value=null,Verb Verb=Verb.Open, PluginItem? Plugin=null, PluginAction? Command=null)
 {
     public bool Restricted => Kind==Kind.Document && AnzuModifierPolicy.IsRiskyFilePath(Path);
+    public string? CommandId { get; init; }
 }
 
 internal partial class LauncherWindow
@@ -195,7 +196,7 @@ internal partial class LauncherWindow
                 }
                 pluginBatch=response;
                 Publish(response.Items.Select(x=>new Hit("plugin:"+slot.Keyword+":"+x.Id,x.Title,x.Detail,
-                    Kind.Plugin,Plugin:x)),"plugin:"+slot.Keyword);
+                    Kind.Plugin,Plugin:x) { CommandId=slot.AcceptsBareKeyword ? x.Id : null }),"plugin:"+slot.Keyword);
                 if (operation!=null && response.Items.Count==0 && response.Message!=null)
                     FeedbackText(response.Message,("刷新结果",()=>Refresh()));
                 else FeedbackText(response.Message);

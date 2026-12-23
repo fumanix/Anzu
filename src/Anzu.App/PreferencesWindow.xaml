@@ -1,30 +1,32 @@
 <Window x:Class="Anzu.App.PreferencesWindow" x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="716" Height="446" WindowStartupLocation="CenterScreen"
+        Width="864" Height="608" WindowStartupLocation="CenterScreen"
         Title="Anzu 偏好设置" Icon="/Anzu;component/Brand/anzu-256.png"
         ResizeMode="NoResize" WindowStyle="None" UseLayoutRounding="True"
         Background="{DynamicResource PrefsPaneBrush}" Foreground="{DynamicResource TextBrush}"
-        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" TextOptions.TextFormattingMode="Display"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="15" TextOptions.TextFormattingMode="Ideal"
         PreviewKeyDown="OnPreviewKey">
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="44" ResizeBorderThickness="0" GlassFrameThickness="0"
+        <WindowChrome CaptionHeight="30" ResizeBorderThickness="0" GlassFrameThickness="0"
                       CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
     <Window.Resources>
         <Style TargetType="Button">
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="Background" Value="{DynamicResource PrefsControlBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}"/>
-            <Setter Property="Padding" Value="11,5"/>
-            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrefsBorderBrush}"/>
+            <Setter Property="Padding" Value="13,6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="MinHeight" Value="34"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="frame" CornerRadius="6" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="frame" CornerRadius="8" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -32,6 +34,9 @@
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="frame" Property="BorderBrush" Value="{DynamicResource LinkCaretBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.52"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter Property="Opacity" Value="0.68"/>
@@ -46,12 +51,15 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Grid Width="42" Height="32" Background="Transparent">
-                            <Border x:Name="track" Height="22" Width="38" CornerRadius="11" Background="#858993">
-                                <Ellipse x:Name="knob" Width="16" Height="16" Margin="3" Fill="White" HorizontalAlignment="Left"/>
+                        <Grid Width="36" Height="34" Background="Transparent">
+                            <Border x:Name="track" Height="21" Width="36" CornerRadius="11" Background="{DynamicResource PrefsOffBrush}">
+                                <Ellipse x:Name="knob" Width="15" Height="15" Margin="3" Fill="{DynamicResource SelectedTextBrush}" HorizontalAlignment="Left"/>
                             </Border>
                         </Grid>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="track" Property="Opacity" Value="0.45"/>
+                            </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="track" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
@@ -69,12 +77,12 @@
             </Setter>
         </Style>
         <Style TargetType="ListBoxItem">
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrefsMutedBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="nav" Height="42" Margin="0,2" Padding="10,0" CornerRadius="8" Background="Transparent">
+                        <Border x:Name="nav" Height="43" Margin="0,3" Padding="17,0" CornerRadius="9" BorderThickness="1" Background="Transparent">
                             <ContentPresenter VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -82,8 +90,12 @@
                                 <Setter TargetName="nav" Property="Background" Value="{DynamicResource HoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="nav" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}"/>
+                                <Setter TargetName="nav" Property="Background" Value="{DynamicResource PrefsSelectionBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource LinkCaretBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="nav" Property="BorderBrush" Value="{DynamicResource LinkCaretBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -91,29 +103,36 @@
             </Setter>
         </Style>
     </Window.Resources>
-    <DockPanel>
-        <Border DockPanel.Dock="Top" Height="44" Background="{DynamicResource SubtleSurfaceBrush}"
-                BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,0,1" Padding="12,0">
-            <Grid>
-                <Image Source="/Anzu;component/Brand/anzu-32.png" HorizontalAlignment="Left" Width="28" Height="28"/>
-                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15"
-                           Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                <Button HorizontalAlignment="Right" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"
-                        FontFamily="Segoe MDL2 Assets" FontSize="13" Content="&#xE8BB;" Background="Transparent"
-                        Padding="8,4" BorderBrush="Transparent" ToolTip="关闭偏好设置 · Esc" AutomationProperties.Name="关闭偏好设置"
-                        Click="ClosePreferences"/>
-            </Grid>
-        </Border>
-        <Border DockPanel.Dock="Left" Width="148" Background="{DynamicResource PrefsSideBrush}"
-                Padding="11,15" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,1,0">
-            <DockPanel>
-                <ListBox x:Name="Navigation" Foreground="{DynamicResource TextBrush}" Background="Transparent" BorderThickness="0"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="SelectPage"
-                         AutomationProperties.Name="偏好设置分类"/>
-            </DockPanel>
-        </Border>
-        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel x:Name="PageBody" Margin="24,18,24,16"/>
-        </ScrollViewer>
-    </DockPanel>
+    <Grid>
+        <DockPanel x:Name="SettingsPane">
+            <Border DockPanel.Dock="Left" Width="190" Background="{DynamicResource PrefsSideBrush}"
+                    Padding="13,0" BorderBrush="{DynamicResource PrefsLineBrush}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Height="78" Margin="11,0,0,0">
+                        <Image Source="/Anzu;component/Brand/anzu-96.png" Width="38" Height="38"/>
+                        <TextBlock Text="Anzu" FontSize="24" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <ListBox x:Name="Navigation" Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="SelectPage"
+                             AutomationProperties.Name="偏好设置分类"/>
+                </DockPanel>
+            </Border>
+            <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="PageBody" Margin="37,0,37,25"/>
+            </ScrollViewer>
+        </DockPanel>
+        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,13,16,0"
+                WindowChrome.IsHitTestVisibleInChrome="True" Background="Transparent" Width="32" Height="32" MinHeight="32"
+                Padding="5" BorderBrush="Transparent" ToolTip="关闭偏好设置 · Esc" AutomationProperties.Name="关闭偏好设置"
+                Click="ClosePreferences" IsEnabled="{Binding IsEnabled, ElementName=Navigation}">
+            <Path Data="M0,0 L11,11 M11,0 L0,11" Stroke="{DynamicResource PrefsMutedBrush}" StrokeThickness="1.4"/>
+        </Button>
+        <Grid x:Name="Overlay" Background="#550F1A30" Visibility="Collapsed"
+              WindowChrome.IsHitTestVisibleInChrome="True" KeyboardNavigation.TabNavigation="Cycle">
+            <Border Background="{DynamicResource PrefsPaneBrush}" CornerRadius="16" Padding="26"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
+                <StackPanel x:Name="Prompt"/>
+            </Border>
+        </Grid>
+    </Grid>
 </Window>

@@ -1,10 +1,12 @@
 # Anzu Windows 安装说明
 
-双击 Anzu-Setup-0.0.6-x64.exe，按 Windows 提示授权安装。向导默认选择系统的 64 位 Program Files 下的 Anzu 文件夹。可点“浏览”改到本机固定磁盘上的新目录，例如 D:\Apps\Anzu。请使用管理员管理的父目录。开始菜单会创建快捷方式，桌面图标可选。日常搜索无需管理员权限。
+双击 Anzu-Setup-0.0.7-x64.exe，按 Windows 提示授权安装。向导默认选择系统的 64 位 Program Files 下的 Anzu 文件夹。可点“浏览”改到本机固定磁盘上的新目录，例如 D:\Apps\Anzu。请使用管理员管理的父目录。开始菜单会创建快捷方式，桌面图标可选。日常搜索无需管理员权限。
 
-如果没有系统级 x64 .NET 10 桌面运行时，向导将在安装前提示联网，从微软获取约 57.2 MiB 的运行时并校验 SHA-256。离线电脑请先从微软安装相应的桌面运行时。0.0.6 使用 Anzu 开发自签名证书，Windows 可能提示未知发布者。请从可信来源获取并核对 SHA-256。
+如果没有系统级 x64 .NET 10 桌面运行时，向导将在安装前提示联网，从微软获取约 57.2 MiB 的运行时并校验 SHA-256。离线电脑请先从微软安装相应的桌面运行时。0.0.7 使用 Anzu 开发自签名证书，Windows 可能提示未知发布者。请从可信来源获取并核对 SHA-256。
 
-从 0.0.1 至 0.0.5 或 `1.0.0-preview.*` 升级时，请先从托盘退出 Anzu，运行 0.0.6 安装包并沿用原安装目录，个人设置保留。
+从 0.0.1 至 0.0.6 或 `1.0.0-preview.*` 升级时，请先从托盘退出 Anzu，运行 0.0.7 安装包并沿用原安装目录，个人设置保留。
+
+0.0.7 安装向导在控制面板中显示「Anzu」，版本号显示在版本列。0.0.6 的内置更新程序会保留旧名称后缀。需要同时更改名称时，请用 0.0.7 安装包覆盖安装。此调整不改变数字签名或证书信任状态。
 
 从 0.0.6 起，按 Ctrl + , 打开“偏好设置 → 关于”，可关闭默认开启的每日更新检查，也可手动检查。发现 GitHub 新正式版时，点击“立即更新”下载应用更新包，校验签名并按 Windows 提示授权。更新完成后自动重启 Anzu，保留设置和外部插件。
 
@@ -24,7 +26,7 @@ Anzu 独立运行，无需 Listary 或 Everything。按 Alt + Space 唤起，输
 
 内置插件位于安装目录的 `plugins` 子目录，随应用更新。外部插件存放在 `%LOCALAPPDATA%\Anzu\plugins\<插件名>\plugin.json`，覆盖安装和卸载均保留。只接受网站搜索、文本复制两种配置，不能运行第三方程序。
 
-在“偏好设置 → 插件”点击“添加示例”，开启后试用 `gh Anzu` 和 `hi 小明`。添加第三方插件时，点“打开插件目录”，将解压后含 plugin.json 的文件夹放入，刷新并开启。更改配置后需刷新并重新启用。移除时删除对应插件文件夹再刷新。详见 [插件说明](https://github.com/fumanix/Anzu/blob/v0.0.6/docs/anzu-plugins.md)。
+在“偏好设置 → 插件”点击“添加示例”，开启后试用 `gh Anzu` 和 `hi 小明`。添加第三方插件时，点“打开插件目录”，将解压后含 plugin.json 的文件夹放入，刷新并开启。更改配置后需刷新并重新启用。移除时删除对应插件文件夹再刷新。详见 [插件说明](https://github.com/fumanix/Anzu/blob/main/docs/anzu-plugins.md)。
 
 按 Alt + Space 唤起，输入关键词和空格。以下三个内置插件可在“偏好设置 → 插件”独立开关。Ctrl + K 查看当前结果的可用操作。
 
@@ -48,16 +50,16 @@ Anzu 不保存翻译记录。密钥由 Windows 按用户加密保存，卸载会
 ./packaging/Sign-DevelopmentFile.ps1 -VerifyOnly -Thumbprint <证书指纹> -Path <待验证文件>
 ~~~
 
-验证限定指定的开发签名身份，检查 Windows 文件摘要、CMS 签名、RFC 3161 时间戳和时间戳证书链。离线校验不查询吊销状态。仅对开发证书接受明确的根不受信任结果。GitHub 正式版标记仅表示发布渠道。0.0.6 仍为自签名，未取得 Windows 公共信任。使用公共信任的代码签名证书时应采用标准发布验签。
+验证限定指定的开发签名身份，检查 Windows 文件摘要、CMS 签名、RFC 3161 时间戳和时间戳证书链。离线校验不查询吊销状态。仅对开发证书接受明确的根不受信任结果。GitHub 正式版标记仅表示发布渠道。0.0.7 仍为自签名，未取得 Windows 公共信任。使用公共信任的代码签名证书时应采用标准发布验签。
 
 ## 重新构建未签名测试包
 
 在项目根目录使用 PowerShell 7、.NET 10 SDK 和 Inno Setup 7.1.1。预先准备可信的编译器，用全新输出目录构建。ZIP 只供发布审计和文件校验，正常安装请使用 EXE。
 
 ~~~powershell
-dotnet publish src/Anzu.App -c Release --self-contained false -o src/Anzu.App/bin/unsigned-0.0.6
-./packaging/Build-Package.ps1 -PublishDir src/Anzu.App/bin/unsigned-0.0.6 -Version 0.0.6
-./packaging/Build-Installer.ps1 -Stage packaging/dist/Anzu-0.0.6-win-x64 -Compiler src/Anzu.App/bin/tools/inno/ISCC.exe
+dotnet publish src/Anzu.App -c Release --self-contained false -o src/Anzu.App/bin/unsigned-0.0.7
+./packaging/Build-Package.ps1 -PublishDir src/Anzu.App/bin/unsigned-0.0.7 -Version 0.0.7
+./packaging/Build-Installer.ps1 -Stage packaging/dist/Anzu-0.0.7-win-x64 -Compiler src/Anzu.App/bin/tools/inno/ISCC.exe
 ~~~
 
 只使用本机可信构建生成的 Stage。哈希清单用于发现缺漏和意外修改，无法证明发布者身份。正式分发前请核验第三方许可、升级运行时固定版本与对应哈希、签署程序和安装包，再重新生成分发校验值。

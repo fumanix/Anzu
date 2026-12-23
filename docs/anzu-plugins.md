@@ -15,6 +15,8 @@
 
 在本地资源管理器窗口按 Alt + Space，启动终端前可在结果行核对工作目录。目录不明确时终端使用用户主目录，`touch` 提示先打开目标文件夹。只接受文件名，不接受路径或脚本。执行关机或重启前请先保存工作。
 
+点击“预览命令效果”，可切换已启用的关键词查看下拉结果。预览不会打开程序、创建文件、关机或重启。按 Esc 返回命令设置。
+
 ![命令设置](images/commands.png)
 
 ## 插件关键词
@@ -30,7 +32,7 @@
 
 ## 翻译与隐私
 
-在“偏好设置 → 插件 → 翻译设置”中选择服务。切换服务立即生效，各自的凭据和自动翻译开关独立保存。
+在“偏好设置 → 插件 → 快速翻译 → 设置”中选择服务。切换服务立即生效，各自的凭据和自动翻译开关独立保存。
 
 - **DeepSeek**　新用户默认选中此服务。填写 [DeepSeek API 密钥](https://api-docs.deepseek.com/zh-cn/)，使用 `deepseek-flash`。
 - **通义千问**　填写阿里云百炼北京地域的 API 密钥，使用 [Qwen-MT 翻译模型](https://help.aliyun.com/zh/model-studio/machine-translation) `qwen-mt-flash`。
@@ -62,7 +64,7 @@
 3. 点击“刷新”，核对名称、关键词和域名后打开开关。安装和刷新都不会执行插件动作。
 4. 按 Alt + Space，输入关键词、空格和内容。按 Enter 复制文字或确认在浏览器中搜索。
 
-**第一次试用**　点击“添加示例”即可在本机创建下列两个文件夹，无需联网。已有同名目录会跳过。也可以[下载模板 ZIP](https://github.com/fumanix/Anzu/releases/download/v0.0.6/Anzu-Plugin-Templates-0.0.6.zip)，将其中两个文件夹直接解压到插件目录。
+**第一次试用**　点击“添加示例”即可在本机创建下列两个文件夹，无需联网。已有同名目录会跳过。也可以[下载模板 ZIP](https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Plugin-Templates-0.0.7.zip)，将其中两个文件夹直接解压到插件目录。
 
 ```text
 %LOCALAPPDATA%\Anzu\plugins\

@@ -60,12 +60,25 @@ internal static partial class Program
         Check(!File.Exists(path),"preview never creates a file");
         await create.Run!(default);
         Check(File.Exists(path) && (await create.Run!(default)).Message!.Contains("已存在"),"touch creates once in captured directory");
+        var oldTheme=options.Theme;
+        var oldAccent=options.Accent;
+        options.Theme="Dark";
+        options.Accent="Blue";
+        options.ApplyTheme();
         text.Text="cmd";
         await WaitForAsync(()=>rows.Items.Count==2);
         Check(rows.Items.Cast<Row>().Select(x=>x.Item.Plugin?.Id).SequenceEqual(["cmd","cmda"]),
             "bare cmd shows standard and elevated rows");
         await Task.Delay(160);
         Save(window,"commands");
+        Check(rows.Items.Cast<Row>().All(x=>x.Icon!=null && x.Icon==CommandArt.Get(x.Item.Plugin?.Id)),"launcher and preferences use the same command art");
+        text.Text="psh";
+        await WaitForAsync(()=>rows.SelectedItem is Row {Item.Plugin.Id:"psh"} && rows.Items.Count==2);
+        Check(rows.Items.Cast<Row>().Select(x=>x.Item.Plugin?.Id).SequenceEqual(["psh","psha"]),"PowerShell administrator pair");
+        await Task.Delay(160);
+        Save(window,"powershell");
+        text.Text="cmd";
+        await WaitForAsync(()=>rows.SelectedItem is Row {Item.Plugin.Id:"cmd"});
         options.DisabledCommands.Add("psha");
         text.Text="psh";
         await WaitForAsync(()=>rows.Items.Count==1);
@@ -84,14 +97,21 @@ internal static partial class Program
         await Task.Delay(160);
         Check(window.PowerPrompt.IsVisible && rows.Items.Count==0,"power prompt replaces actionable results");
         Save(window,"power-confirmation");
-        key(Key.Enter,false);
+        // Use explicit modifiers so unrelated system keyboard input cannot change the simulated decision.
+        window.HandlePowerKey(Key.Enter,false,ModifierKeys.None);
         await WaitForAsync(()=>rows.SelectedItem is Row { Item.Plugin.Id:"reboot" });
         Check(!window.PowerPrompt.IsVisible && fakeCalls==0,"default power confirmation is cancel");
         window.ExecutePlugin(fake,"reboot");
-        key(Key.Right,false);
-        key(Key.Enter,false);
+        window.HandlePowerKey(Key.Right,false,ModifierKeys.None);
+        window.HandlePowerKey(Key.Enter,true,ModifierKeys.None);
+        window.HandlePowerKey(Key.Enter,false,ModifierKeys.Control);
+        Check(window.PowerPrompt.IsVisible && fakeCalls==0,"repeat or modified Enter cannot confirm power requests");
+        window.HandlePowerKey(Key.Enter,false,ModifierKeys.None);
         await WaitForAsync(()=>window.Notice.Text=="模拟重启");
         Check(fakeCalls==1 && !window.PowerPrompt.IsVisible,"explicit selection executes mock once");
+        options.Theme=oldTheme;
+        options.Accent=oldAccent;
+        options.ApplyTheme();
         text.Text="FY hello";
         await WaitForAsync(()=>rows.SelectedItem is Row { Item.Plugin:not null });
         Check(rows.SelectedItem is Row { Item.Plugin.Actions.Count:1 } prompt &&

@@ -184,7 +184,7 @@ internal partial class LauncherWindow
     {
         if (composing || finishingIme || e.Key==Key.ImeProcessed) { CancelPress(); return; }
         var key=RealKey(e);
-        if (pendingPower!=null && HandlePowerKey(key,e.IsRepeat)) { e.Handled=true; return; }
+        if (pendingPower!=null && HandlePowerKey(key,e.IsRepeat,Keyboard.Modifiers)) { e.Handled=true; return; }
         if (key!=press?.Key) CancelPress();
         if (key!=Key.Escape) helpShown=false;
         var mods=Keyboard.Modifiers;
@@ -247,7 +247,7 @@ internal partial class LauncherWindow
         tail=false;
         for (var element=e.OriginalSource as DependencyObject; element!=null && element!=Rows; element=VisualTreeHelper.GetParent(element))
         {
-            if (element is FrameworkElement { Name:"Tail" }) tail=true;
+            if (element is FrameworkElement { Name:"Tail", DataContext:Row { IsCommand:false } }) tail=true;
             if (element is ListBoxItem row) return Rows.ItemContainerGenerator.IndexFromContainer(row);
         }
         return -1;

@@ -21,6 +21,14 @@ public sealed class CommandPluginTests
         Assert.Empty((await plugin.QueryAsync("/c echo", default)).Items);
         var row = Assert.Single((await plugin.QueryAsync("", default)).Items);
         Assert.Equal(id, row.Id);
+        Assert.Equal(id switch
+        {
+            "cmd" => "打开命令提示符",
+            "cmda" => "以管理员身份打开命令提示符",
+            "psh" => "打开 PowerShell",
+            _ => "以管理员身份打开 PowerShell"
+        }, row.Title);
+        Assert.Equal(directory, row.Detail);
         Assert.Null(launch);
         directory = "";
         var result = await Assert.Single(row.Actions).Run!(default);
@@ -45,6 +53,8 @@ public sealed class CommandPluginTests
         var plugin = new CommandPlugin(id, id, () => null, info => launch = info);
         Assert.Empty((await plugin.QueryAsync("/f", default)).Items);
         var row = Assert.Single((await plugin.QueryAsync("", default)).Items);
+        Assert.Equal(id == "shutdown" ? "关机" : "重启计算机", row.Title);
+        Assert.Equal("按 Enter 后需要再次确认", row.Detail);
         var action = Assert.Single(row.Actions);
         Assert.Contains(plugin.Name, action.Confirmation);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => action.Run!(new(true)));
@@ -89,6 +99,8 @@ public sealed class CommandPluginTests
             directory = temp.FullName;
             var path = Path.Combine(directory, name);
             var row = Assert.Single((await plugin.QueryAsync(name, default)).Items);
+            Assert.Equal("新建文件　" + name, row.Title);
+            Assert.Equal(path, row.Detail);
             var run = Assert.Single(row.Actions).Run!;
             Assert.False(File.Exists(path));
             Assert.Null((await run(default)).Message);

@@ -73,7 +73,7 @@ internal partial class LauncherWindow
             if (itemId is "shutdown" or "reboot")
             {
                 if (slot==commandSlot && !string.IsNullOrWhiteSpace(action.Confirmation))
-                    ShowPowerPrompt(action,slot);
+                    ShowPowerPrompt(action,slot,itemId);
                 return;
             }
         }

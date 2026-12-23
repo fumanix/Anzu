@@ -56,8 +56,47 @@ internal partial class PreferencesWindow
         }
     }
 
+    private static FrameworkElement PluginGlyph(string path, double size, string? color="LinkCaretBrush")
+    {
+        var icon=new System.Windows.Shapes.Path
+        {
+            Data=Geometry.Parse(path), StrokeThickness=1.8, Stroke=Brushes.White,
+            StrokeLineJoin=PenLineJoin.Round, StrokeStartLineCap=PenLineCap.Round, StrokeEndLineCap=PenLineCap.Round
+        };
+        if (color!=null) icon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,color);
+        var canvas=new Canvas { Width=24, Height=24, Children={ icon } };
+        return new Viewbox { Child=canvas, Width=size, Height=size, IsHitTestVisible=false };
+    }
+
+    private static Border PluginTile(string keyword)
+    {
+        var (path,start,end)=keyword switch
+        {
+            "fy"=>("M2 6H14M8 3V6M5 9Q7 14 12 16M12 6Q10 14 3 17M12 21L17 8L22 21M14 17H20","#52a9ff","#2456dc"),
+            "kill"=>("M2 12H7L10 5L14 19L17 12H22","#40c5ac","#048775"),
+            "port"=>("M4 4H20V15H4ZM7 12V10M10 12V10M14 12V10M17 12V10M12 15V20M6 20H18","#9f8aff","#6654d9"),
+            _=>("M9 5H4V10A2.6 2.6 0 1 1 4 15V20H9A2.6 2.6 0 1 1 14 20H19V15A2.6 2.6 0 1 0 19 10V5H14A2.6 2.6 0 1 0 9 5Z","","")
+        };
+        var tile=new Border { Width=35, Height=35, CornerRadius=new CornerRadius(10), Margin=new Thickness(0,0,15,0),
+            Child=PluginGlyph(path,20,start=="" ? "LinkCaretBrush" : null) };
+        if (start=="") tile.SetResourceReference(BackgroundProperty,"PrefsTintBrush");
+        else tile.Background=new LinearGradientBrush((Color)ColorConverter.ConvertFromString(start),
+            (Color)ColorConverter.ConvertFromString(end),50);
+        return tile;
+    }
+
+    private static Grid PluginAction(Button button, string path, bool framed=false)
+    {
+        var icon=PluginGlyph(path,16,framed ? "TextBrush" : "LinkCaretBrush");
+        icon.HorizontalAlignment=HorizontalAlignment.Left;
+        icon.Margin=new Thickness(framed ? 13 : 0,0,0,0);
+        button.Padding=framed ? new Thickness(34,5,13,5) : new Thickness(22,0,0,0);
+        return new Grid { Children={ button, icon } };
+    }
+
     private void PluginPage(string? feedback=null)
     {
+        Heading("插件");
         var slots=Extensions.Registry.Slots.Where(slot=>!slot.AcceptsBareKeyword);
         bool IsExternal(PluginSlot slot)=>Extensions.External.ContainsKey(slot.Keyword);
         DockPanel Entry(PluginSlot slot)
@@ -69,51 +108,51 @@ internal partial class PreferencesWindow
             });
             var name=LabelText(slot.Keyword,14);
             name.FontFamily=new FontFamily("Consolas");
-            name.FontWeight=FontWeights.SemiBold;
             name.HorizontalAlignment=HorizontalAlignment.Center;
-            name.SetResourceReference(ForegroundProperty,"LinkCaretBrush");
-            var badge=new Border { Child=name, Width=Math.Max(51,slot.Keyword.Length*9+12), Height=28, CornerRadius=new CornerRadius(6),
-                VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(14,0,0,0) };
-            badge.SetResourceReference(BackgroundProperty,"PrefsControlBrush");
-            var line=new DockPanel();
-            line.Children.Add(badge);
+            var badge=new Border { Child=name, MinWidth=54, Padding=new Thickness(8,0,8,0), Height=25, CornerRadius=new CornerRadius(5),
+                VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(22,0,25,0) };
+            badge.SetResourceReference(BackgroundProperty,"PrefsTintBrush");
             var tools=new StackPanel { Orientation=Orientation.Horizontal };
-            if (slot.Keyword=="fy")
+            if (Extensions.HasTranslationSettings(slot))
             {
-                var setup=CommandButton("翻译设置  ›",ShowTranslationSettings);
-                setup.Margin=new Thickness(0,0,12,0);
+                var setup=LinkButton("设置  ›",ShowTranslationSettings);
+                AutomationProperties.SetName(setup,"快速翻译设置");
                 tools.Children.Add(setup);
             }
+            tools.Children.Add(badge);
             tools.Children.Add(toggle);
-            var row=Row(slot.Name,slot.Keyword=="fy"?"fy hello    中英互译":slot.Example,tools);
-            row.Margin=new Thickness(15,4,15,4);
-            line.Children.Add(row);
-            return line;
-        }
-        void Section(string title, bool first, params Button[] actions)
-        {
-            var header=new DockPanel { Margin=new Thickness(1,first ? 0 : 10,0,8) };
-            var tools=new StackPanel { Orientation=Orientation.Horizontal };
-            DockPanel.SetDock(tools,Dock.Right);
-            foreach (var button in actions)
+            var detail=slot.Keyword switch
             {
-                button.Margin=new Thickness(8,0,0,0);
-                tools.Children.Add(button);
-            }
-            header.Children.Add(tools);
-            var caption=LabelText(title,18);
-            caption.FontWeight=FontWeights.SemiBold;
-            header.Children.Add(caption);
-            PageBody.Children.Add(header);
+                "fy"=>"中英互译，也可指定目标语言。",
+                "kill"=>"按名称或 PID 查找并结束进程。",
+                "port"=>"查看占用本机端口的进程。",
+                _=>slot.Example
+            };
+            return new DockPanel { MinHeight=72, ToolTip=slot.Example,
+                Children={ PluginTile(slot.Keyword), Row(slot.Name,detail,tools) } };
         }
-        Section("内置插件",true);
+        Section("内置插件",first:true);
         Group(slots.Where(s=>!IsExternal(s)).Select(Entry).ToArray());
-        Section("外部插件",false,CommandButton("添加示例",()=>RefreshPlugins(true)),
-            CommandButton("打开插件目录",OpenPluginFolder),CommandButton("刷新",()=>RefreshPlugins()));
+        var actions=new StackPanel { Orientation=Orientation.Horizontal };
+        bool empty=Extensions.External.Count==0 && Extensions.Issues.Count==0;
+        Action add=()=>RefreshPlugins(true);
+        if (!empty) actions.Children.Add(LinkButton("添加示例",add));
+        var folder=PluginAction(LinkButton("打开插件目录",OpenPluginFolder),"M2 19V5Q2 3 4 3H9L12 6H20Q22 6 22 8V19H2ZM2 10H22");
+        folder.Margin=new Thickness(empty ? 0 : 20,0,20,0);
+        actions.Children.Add(folder);
+        actions.Children.Add(PluginAction(LinkButton("刷新",()=>RefreshPlugins()),"M20 10A8 8 0 1 0 19.3 16M20 4V10H14"));
+        Section("外部插件",actions);
         if (!string.IsNullOrEmpty(feedback)) PageBody.Children.Add(Note(feedback));
         foreach (var issue in Extensions.Issues) PageBody.Children.Add(Note(issue));
-        if (Extensions.External.Count==0 && Extensions.Issues.Count==0)
-            PageBody.Children.Add(Note("将含 plugin.json 的文件夹放入插件目录，刷新后开启。"));
+        if (empty)
+        {
+            var outline=new System.Windows.Shapes.Rectangle { RadiusX=12, RadiusY=12, StrokeDashArray=new DoubleCollection { 3,2 } };
+            outline.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,"PrefsBorderBrush");
+            var example=PluginAction(CommandButton("添加示例",add),"M12 4V20M4 12H20",true);
+            var line=new DockPanel { Margin=new Thickness(19,0,19,0),
+                Children={ PluginTile(""), Row("还没有外部插件","将插件文件夹放入插件目录，刷新后即可启用。",example) } };
+            PageBody.Children.Add(new Grid { MinHeight=87, Margin=new Thickness(0,4,0,0), Children={ outline,line } });
+        }
         if (Extensions.External.Count>0)
             Group(slots.Where(IsExternal).OrderBy(s=>s.Keyword).Select(Entry).ToArray());
     }
@@ -125,14 +164,7 @@ internal partial class PreferencesWindow
         Navigation.SelectedIndex=3;
         Scroll.ScrollToTop();
         PageBody.Children.Clear();
-        var header=new DockPanel { Margin=new Thickness(0,0,0,12) };
-        var back=CommandButton("‹  插件",()=>RedrawPlugins());
-        back.Margin=new Thickness(0,0,14,0);
-        header.Children.Add(back);
-        var title=LabelText("翻译设置",21);
-        title.FontWeight=FontWeights.SemiBold;
-        header.Children.Add(title);
-        PageBody.Children.Add(header);
+        Heading("快速翻译",()=>RedrawPlugins());
         try { TranslationForm(); }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -145,7 +177,12 @@ internal partial class PreferencesWindow
         var service=Extensions.Translation;
         var provider=service.Provider;
         bool baidu=provider==TranslationProvider.Baidu;
-        var choices=new StackPanel { Orientation=Orientation.Horizontal };
+        Section("翻译服务",first:true);
+        var choices=new System.Windows.Controls.Primitives.UniformGrid { Rows=1 };
+        var segments=new Border { CornerRadius=new CornerRadius(10), Padding=new Thickness(4),
+            Margin=new Thickness(0,0,0,21), Child=choices };
+        segments.SetResourceReference(BackgroundProperty,"PrefsTintBrush");
+        PageBody.Children.Add(segments);
         void Choice(string name,TranslationProvider next)
         {
             var button=CommandButton(name,()=>
@@ -157,12 +194,22 @@ internal partial class PreferencesWindow
                 model.Changed();
                 ShowTranslationSettings();
             });
-            button.Margin=new Thickness(4,0,0,0);
+            button.Height=button.MinHeight=33;
+            button.FontSize=14;
+            button.BorderThickness=new Thickness(1);
+            button.BorderBrush=Brushes.Transparent;
+            button.Background=Brushes.Transparent;
+            button.SetResourceReference(ForegroundProperty,"PrefsMutedBrush");
             if (next==provider)
             {
-                button.SetResourceReference(BackgroundProperty,"AccentBrush");
-                button.SetResourceReference(ForegroundProperty,"SelectedTextBrush");
+                button.SetResourceReference(BackgroundProperty,"PrefsControlBrush");
+                button.SetResourceReference(ForegroundProperty,"TextBrush");
                 button.FontWeight=FontWeights.SemiBold;
+                button.Effect=new System.Windows.Media.Effects.DropShadowEffect
+                    { BlurRadius=4, ShadowDepth=1, Direction=270, Opacity=.14 };
+                AutomationProperties.SetItemStatus(button,"已选择");
+                if (System.Windows.Input.InputManager.Current.MostRecentInputDevice is System.Windows.Input.KeyboardDevice)
+                    button.Loaded+=(_,_)=>button.Focus();
             }
             choices.Children.Add(button);
         }
@@ -172,26 +219,48 @@ internal partial class PreferencesWindow
         Choice("百度翻译",TranslationProvider.Baidu);
         var key=new PasswordBox { MaxLength=512 };
         var account=new TextBox { Text=service.Account, MaxLength=64, IsUndoEnabled=false };
-        void StyleField(Control box,string name)
+        Grid Field(Control box,string name,string hint)
         {
-            box.Width=240;
-            box.Padding=new Thickness(8,5,8,5);
+            box.FontSize=14;
+            box.Padding=new Thickness(9,0,9,0);
             box.VerticalContentAlignment=VerticalAlignment.Center;
-            box.SetResourceReference(BackgroundProperty,"PrefsControlBrush");
+            box.Background=Brushes.Transparent;
+            box.BorderThickness=new Thickness(0);
             box.SetResourceReference(ForegroundProperty,"TextBrush");
-            box.SetResourceReference(BorderBrushProperty,"SeparatorBrush");
             AutomationProperties.SetName(box,name);
+            var frame=new Border { Child=box, CornerRadius=new CornerRadius(7), BorderThickness=new Thickness(1) };
+            frame.SetResourceReference(BackgroundProperty,"PrefsControlBrush");
+            void Highlight()=>frame.SetResourceReference(BorderBrushProperty,box.IsKeyboardFocusWithin?"LinkCaretBrush":"PrefsBorderBrush");
+            box.IsKeyboardFocusWithinChanged+=(_,_)=>Highlight();
+            Highlight();
+            var placeholder=LabelText(hint,14);
+            placeholder.IsHitTestVisible=false;
+            placeholder.Margin=new Thickness(12,0,0,0);
+            placeholder.SetResourceReference(ForegroundProperty,"PrefsMutedBrush");
+            void UpdateHint()
+            {
+                using var password=box==key ? key.SecurePassword : null;
+                placeholder.Visibility=(password?.Length ?? account.Text.Length)==0 ? Visibility.Visible : Visibility.Hidden;
+            }
+            if (box==key) key.PasswordChanged+=(_,_)=>UpdateHint();
+            else account.TextChanged+=(_,_)=>UpdateHint();
+            UpdateHint();
+            return new Grid { Width=260, Height=36, Children={ frame,placeholder } };
         }
-        StyleField(key,service.ServiceName+"密钥");
-        StyleField(account,baidu ? "百度 APP ID" : "Azure 资源区域");
         var status=Note(service.HasKey ? "已保存密钥，输入新密钥可替换。" : "尚未配置。密钥由 Windows 按当前用户加密保存。");
+        var mode=Note("");
+        void Describe(bool enabled)=>mode.Text=enabled
+            ? $"停顿 0.5 秒后将原文发送至{service.ServiceName}，可能产生费用。"
+            : $"按 Enter 后将原文发送至{service.ServiceName}。";
+        Describe(service.AutoTranslate);
         var auto=Toggle("输入后自动翻译",service.AutoTranslate,(_,value)=>
         {
             Extensions.SetAutomatic(value);
+            Describe(value);
             model.Changed();
         });
 
-        var clear=CommandButton("移除密钥",()=>
+        var clear=LinkButton("移除密钥",()=>
         {
             if (MessageBox.Show(this,$"移除{service.ServiceName}密钥并关闭该服务的自动翻译？","翻译设置",
                 MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
@@ -204,43 +273,53 @@ internal partial class PreferencesWindow
             }
             catch (Exception ex) when (ex is not OutOfMemoryException) { status.Text="未能移除密钥，请检查本地目录权限。"; }
         });
-        clear.IsEnabled=service.HasKey;
+        clear.Visibility=service.HasKey ? Visibility.Visible : Visibility.Collapsed;
         var trial=CommandButton("试译",()=>
         {
             if (Settings.DisabledPlugins.Contains("fy")) { status.Text="请先在插件中开启快速翻译。"; return; }
-            if (!service.HasKey || key.Password.Length>0 || service.Account!=account.Text.Trim())
+            using var pending=key.SecurePassword;
+            if (!service.HasKey || pending.Length>0 || service.Account!=account.Text.Trim())
             { status.Text="请先保存密钥再试译。"; return; }
             TrialRequested=true;
             Close();
         });
         trial.ToolTip="在搜索框中试译 See you tomorrow.";
-        var save=CommandButton("保存密钥",()=>
+        var save=PrimaryButton(service.HasKey ? "替换密钥" : "保存密钥",()=>
         {
             try
             {
                 service.Save(key.Password,account.Text);
                 key.Clear();
-                clear.IsEnabled=true;
+                clear.Visibility=Visibility.Visible;
                 account.Text=service.Account;
                 status.Text="密钥已加密保存。点击试译可在搜索框中验证。";
             }
             catch (ArgumentException ex) { status.Text=ex.Message; }
             catch (Exception ex) when (ex is not OutOfMemoryException) { status.Text="未能保存密钥，请检查本地目录权限。"; }
         });
-        var buttons=new StackPanel { Orientation=Orientation.Horizontal };
-        save.Margin=new Thickness(8,0,0,0);
-        trial.Margin=new Thickness(8,0,0,0);
-        buttons.Children.Add(clear);
+        save.Click+=(_,_)=> { if (service.HasKey) save.Content="替换密钥"; };
+        var rows=new List<UIElement>();
+        if (baidu) rows.Add(Row("APP ID","",Field(account,"百度 APP ID","百度通用文本翻译 APP ID")));
+        if (provider==TranslationProvider.Azure) rows.Add(Row("资源区域","",Field(account,"Azure 资源区域","全局资源可留空")));
+        var keyHint=provider==TranslationProvider.Qwen ? "百炼北京地域 API 密钥" : $"输入{service.ServiceName}密钥";
+        rows.Add(Row(baidu ? "密钥" : "API 密钥","",Field(key,service.ServiceName+"密钥",keyHint)));
+        Group(rows.ToArray());
+
+        var padlock=PluginGlyph("M5 10H19V21H5ZM8 10V7A4 4 0 1 1 16 7V10M12 14V17",15,"PrefsMutedBrush");
+        status.Margin=new Thickness(6,0,0,0);
+        AutomationProperties.SetLiveSetting(status,AutomationLiveSetting.Polite);
+        PageBody.Children.Add(new DockPanel { Margin=new Thickness(0,13,0,19), Children={ padlock,status } });
+        var buttons=new StackPanel { Orientation=Orientation.Horizontal, HorizontalAlignment=HorizontalAlignment.Right };
+        save.Margin=new Thickness(12,0,0,0);
         buttons.Children.Add(trial);
         buttons.Children.Add(save);
-        var rows=new List<UIElement> { Row("翻译服务","",choices) };
-        if (baidu) rows.Add(Row("APP ID","百度通用文本翻译",account));
-        if (provider==TranslationProvider.Azure) rows.Add(Row("资源区域","全局资源可留空",account));
-        rows.Add(Row(baidu ? "密钥" : "API 密钥",provider==TranslationProvider.Qwen?"百炼北京地域":"",key));
-        rows.Add(Row("输入后自动翻译",$"停顿 0.5 秒后将原文发给{service.ServiceName}，关闭时按 Enter 发送。",auto));
-        rows.Add(Row("本机凭据","",buttons));
-        Group(rows.ToArray());
-        PageBody.Children.Add(status);
-        status.Margin=new Thickness(0,7,0,0);
+        clear.HorizontalAlignment=HorizontalAlignment.Left;
+        PageBody.Children.Add(new DockPanel { Children={ clear,buttons } });
+
+        Section("翻译方式");
+        DockPanel.SetDock(auto,Dock.Right);
+        var description=new StackPanel { VerticalAlignment=VerticalAlignment.Center,
+            Children={ LabelText("输入后自动翻译",15),mode } };
+        Group(new DockPanel { MinHeight=65, Children={ auto,description } });
     }
 }

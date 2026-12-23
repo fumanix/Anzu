@@ -85,8 +85,8 @@ internal static class UpdateInstaller
             var displayName=registration.GetValue("DisplayName") as string;
             ReplaceFiles(root,files,()=>
             {
-                if (displayName!=null)
-                    registration.SetValue("DisplayName",displayName.Replace(AppUpdates.Current.ToString(),version.ToString()));
+                if (displayName!=null && displayName!="Anzu")
+                    registration.SetValue("DisplayName","Anzu");
                 try { registration.SetValue("DisplayVersion",version.ToString()); }
                 catch
                 {
