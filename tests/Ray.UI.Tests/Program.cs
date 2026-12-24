@@ -109,9 +109,15 @@ internal static partial class Program
             Check(!LocalStore.Save(empty) && !Directory.EnumerateFiles(LocalStore.Root,"*.tmp",SearchOption.AllDirectories).Any(),"locked history fails cleanly");
         var settings=Path.Combine(LocalStore.Root,"settings","Options.json");
         Directory.CreateDirectory(Path.GetDirectoryName(settings)!);
+        File.WriteAllText(settings,"""{"Hotkey":"Ctrl+Alt+R","Theme":"Light","Accent":"Crimson","Apps":false}""");
+        Check(LocalStore.Load<Options>() is { Hotkey:"Ctrl+Alt+R",Theme:"Light",Accent:"Crimson",Apps:false },
+            "legacy preferences retain shortcut, appearance and unrelated settings");
+        File.WriteAllText(settings,"""{"Hotkey":"","Theme":"Dark","Accent":"Blue"}""");
+        Check(LocalStore.Load<Options>() is { Hotkey:"",Theme:"Dark",Accent:"Blue" },"legacy tray-only preference");
         File.WriteAllText(settings,"""{"Hotkey":null,"Theme":null,"Accent":null}""");
         Check(LocalStore.Load<Options>() is { Hotkey:"", Theme:"Dark", Accent:"Blue" },"normalize null preferences");
         File.Delete(settings);
+        Check(LocalStore.Load<Options>() is { Hotkey:"Alt+Space",Theme:"System" },"new profile starts with default shortcut and system theme");
         Check(FileSources.DirectPath(typeof(Program).Assembly.Location) &&
             !FileSources.DirectPath(@"\\server\share\x.txt") && !FileSources.DirectPath(@"C:\foo:bar.txt") &&
             !FileSources.DirectPath(@"C:\x\..\file.txt"),"enforce local direct paths");
@@ -122,6 +128,7 @@ internal static partial class Program
         var options=new Options { Hotkey="",WindowsSearch=false };
         options.ApplyTheme();
         using var window=new LauncherWindow(options,integrateDesktop:false);
+        VerifyDoubleCtrl(window);
         Check(window.Title=="Ray" && window.Icon!=null && window.Hat.Source!=null &&
             typeof(Options).Assembly.GetName().Name=="Ray", "Ray launcher identity and icons");
         window.Start(true);
@@ -297,7 +304,8 @@ internal static partial class Program
         bool? startupState=false;
         var prefs=new PreferencesWindow(new PreferencesModel
         {
-            Options=options, SetHotkey=_=>null, SetStartup=v=>{startupState=v;return null;}, GetStartup=()=>startupState, Changed=options.ApplyTheme,
+            Options=options, SetHotkey=v=>v=="Ctrl+Space" ? "组合键已被占用，请换一组。原设置已保留。" : null,
+            SetStartup=v=>{startupState=v;return null;}, GetStartup=()=>startupState, Changed=options.ApplyTheme,
             ClearHistory=()=>true, DescribeSources=()=>files.DescribeAsync(default)
         }) { ShowActivated=false };
         Check(prefs.Title=="Ray 偏好设置" && prefs.Icon!=null,"Ray preferences identity");
@@ -307,8 +315,8 @@ internal static partial class Program
             prefs.Navigation.SelectedIndex=i;
             await Task.Delay(135);
             Save(prefs,"prefs"+i);
-            Check(prefs.PageBody.Children.Count>0 && prefs.ActualWidth==Math.Min(864,prefs.MaxWidth) &&
-                  prefs.ActualHeight==Math.Min(608,prefs.MaxHeight) && (prefs.ActualHeight<608 || prefs.Scroll.ScrollableHeight<1),
+            Check(prefs.PageBody.Children.Count>0 && prefs.ActualWidth==Math.Min(1060,prefs.MaxWidth) &&
+                  prefs.ActualHeight==Math.Min(684,prefs.MaxHeight) && (prefs.ActualHeight<684 || prefs.Scroll.ScrollableHeight<1),
                   "preferences "+i+" scroll="+prefs.Scroll.ScrollableHeight);
         }
         options.Theme="Light"; options.ApplyTheme();
@@ -325,19 +333,35 @@ internal static partial class Program
                 .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (i==0)
             {
-                ClickSetting("录制全局唤起热键");
-                Save(prefs,"prefs-hotkey");
-                Check(prefs.Overlay.IsVisible && !prefs.SettingsPane.IsEnabled,"hotkey recording isolates preferences");
-                PressKey(prefs,Key.Escape);
-                Check(!prefs.Overlay.IsVisible && prefs.SettingsPane.IsEnabled && options.Hotkey=="Alt+Space","cancel retains hotkey");
+                await VerifyHotkeyPreferences(prefs,options);
                 ClickSetting("清理记录…");
                 Check(prefs.Overlay.IsVisible,"clearing history requires confirmation");
                 PressKey(prefs,Key.Escape);
-                ClickSetting("深色");
+                var choices=Descendants<RadioButton>(prefs.PageBody).ToArray();
+                Check(choices.Length==3 && choices.Select(c=>c.TranslatePoint(new Point(),prefs).Y).Distinct().Count()==1 &&
+                      Descendants<Image>(prefs.PageBody).Count(im=>im.Source.Width>0)==4,"three aligned themes with split system preview");
+                choices[0].IsChecked=true;
+                Check(options.Theme=="System" && choices.Count(c=>c.IsChecked==true)==1,"system theme is exclusive");
+                Save(prefs,"prefs-system");
+                choices[2].IsChecked=true;
                 ClickSetting("绯红");
-                Check(options.Theme=="Dark" && options.Accent=="Crimson","theme and accent change in place");
-                ClickSetting("浅色");
+                Save(prefs,"prefs-crimson");
+                Check(options.Theme=="Dark" && options.Accent=="Crimson" &&
+                      Descendants<Image>(prefs.PageBody).All(im=>im.Source.ToString()!.Contains("Crimson-")),"theme and accent change in place");
+                Check(LocalStore.Save(options) && LocalStore.Load<Options>() is { Theme:"Dark",Accent:"Crimson",Hotkey:DoubleCtrl.Gesture },
+                    "appearance and double Ctrl persist together");
+                choices[1].IsChecked=true;
                 ClickSetting("经典蓝");
+                var originalSize=new Size(prefs.Width,prefs.Height);
+                prefs.Width=640;
+                prefs.Height=480;
+                await Task.Delay(90);
+                Save(prefs,"prefs-compact");
+                Check(choices.All(c=>c.ActualWidth>90 && c.TranslatePoint(new Point(c.ActualWidth,0),prefs).X<=prefs.ActualWidth)
+                    && prefs.Scroll.ScrollableHeight>0,"compact themes fit and remaining settings scroll");
+                prefs.Width=originalSize.Width;
+                prefs.Height=originalSize.Height;
+                await Task.Delay(90);
             }
             if (i==2)
             {

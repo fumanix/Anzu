@@ -29,8 +29,6 @@ internal partial class PreferencesWindow : Window
     private readonly PreferencesModel model;
     private Options Settings => model.Options;
     private Button record = null!;
-    private readonly TextBlock hint = Note("");
-    private bool recording;
     private int diagnosis;
     private static readonly string[] Titles = ["常规", "搜索", "命令", "插件", "关于"];
 
@@ -40,7 +38,7 @@ internal partial class PreferencesWindow : Window
         InitializeComponent();
         if (model.AvailableUpdate is { } latest) OfferUpdate(latest);
         Closing += (_, e) => { if (InstallingUpdate) e.Cancel = true; };
-        Deactivated += (_, _) => CancelRecording();
+        Deactivated += (_, _) => { if (Recording) Dismiss(); };
         Closed += (_, _) => { diagnosis++; CancelUpdateCheck(); };
         MaxWidth = Math.Max(640, SystemParameters.WorkArea.Width);
         MaxHeight = Math.Max(340, SystemParameters.WorkArea.Height);
@@ -240,9 +238,8 @@ internal partial class PreferencesWindow : Window
 
     private void General()
     {
-        record = CommandButton("", BeginRecording);
-        AutomationProperties.SetName(record, "录制全局唤起热键");
-        ShowHotkey(false);
+        record = CommandButton("", OpenHotkeyMenu);
+        ShowHotkey();
         var enabled = model.GetStartup();
         var startup = Toggle("登录时启动", enabled == true, (toggle, value) =>
         {
@@ -280,7 +277,7 @@ internal partial class PreferencesWindow : Window
 
     private IInputElement? previousFocus;
 
-    private void ShowPrompt(string title, string description, Button action, bool hotkey = false)
+    private void ShowPrompt(string title, string description, FrameworkElement action, UIElement? body = null)
     {
         previousFocus = Keyboard.FocusedElement;
         var heading = LabelText(title, 19);
@@ -289,18 +286,12 @@ internal partial class PreferencesWindow : Window
         var detail = Note(description);
         detail.Margin = new Thickness(0, 10, 0, 0);
         Prompt.Children.Add(detail);
-        if (hotkey)
-        {
-            hint.HorizontalAlignment = HorizontalAlignment.Center;
-            var frame = new Border { Padding = new Thickness(12), CornerRadius = new CornerRadius(9), Margin = new Thickness(0, 14, 0, 0), Child = hint };
-            frame.SetResourceReference(BackgroundProperty, "PrefsTileBrush");
-            Prompt.Children.Add(frame);
-        }
+        if (body != null) Prompt.Children.Add(body);
         var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 22, 0, 0) };
         var cancel = CommandButton("取消", Dismiss);
         DockPanel.SetDock(cancel, Dock.Right);
-        DockPanel.SetDock(action, hotkey ? Dock.Left : Dock.Right);
-        action.Margin = new Thickness(hotkey ? 0 : 12, 0, 0, 0);
+        DockPanel.SetDock(action, body != null ? Dock.Left : Dock.Right);
+        action.Margin = new Thickness(body != null ? 0 : 12, 0, 0, 0);
         footer.Children.Add(action);
         footer.Children.Add(cancel);
         Prompt.Children.Add(footer);
@@ -312,89 +303,13 @@ internal partial class PreferencesWindow : Window
     private void Dismiss()
     {
         if (Overlay.Visibility != Visibility.Visible) return;
-        recording = false;
-        if (hint.Parent is Border frame) frame.Child = null;
+        Recording = false;
+        pendingGesture = null;
         Prompt.Children.Clear();
         Overlay.Visibility = Visibility.Collapsed;
         SettingsPane.IsEnabled = true;
         previousFocus?.Focus();
         previousFocus = null;
-    }
-
-    private void BeginRecording()
-    {
-        ShowHotkey(true);
-        ShowPrompt("唤起快捷键", "按下新的组合键，按 Esc 保留原设置。",
-            LinkButton("仅从托盘唤起", () => ApplyHotkey("")), hotkey: true);
-    }
-
-    private void CancelRecording()
-    {
-        if (recording) Dismiss();
-    }
-
-    private void ShowHotkey(bool active, string? error = null)
-    {
-        recording = active;
-        var value = Settings.Hotkey.Length == 0 ? "仅托盘" : Settings.Hotkey.Replace("+", "  +  ");
-        var keys = new StackPanel { Orientation = Orientation.Horizontal };
-        keys.Children.Add(LabelText(value, 14));
-        var arrow = Symbol("M6 9l6 6 6-6", 14, "PrefsMutedBrush");
-        arrow.Margin = new Thickness(9, 0, 0, 0);
-        keys.Children.Add(arrow);
-        record.Content = keys;
-        record.ToolTip = Settings.Hotkey == "Alt+Space" ? "替代 Windows 窗口菜单快捷键，点击更改" : "点击录制新的组合键";
-        hint.Text = error ?? value;
-        hint.SetResourceReference(ForegroundProperty, "LinkCaretBrush");
-    }
-
-    private void ApplyHotkey(string value)
-    {
-        if (model.SetHotkey(value) is string error)
-        {
-            ShowHotkey(true, error);
-            return;
-        }
-        Settings.Hotkey = value;
-        model.Changed();
-        ShowHotkey(false);
-        Dismiss();
-    }
-
-    private void OnPreviewKey(object sender, KeyEventArgs e)
-    {
-        var key = e.Key == Key.System ? e.SystemKey : e.Key;
-        if (key == Key.Escape)
-        {
-            e.Handled = true;
-            if (e.IsRepeat) return;
-            if (Overlay.IsVisible) Dismiss();
-            else if (backAction != null) backAction();
-            else Close();
-            return;
-        }
-        if (!recording || key is Key.Tab or Key.Enter) return;
-        e.Handled = true;
-        if (e.IsRepeat || key is Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift
-            or Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin) return;
-        string value;
-        try
-        {
-            var modifiers = Keyboard.Modifiers;
-            if (modifiers == ModifierKeys.None || key is Key.None or Key.ImeProcessed or Key.DeadCharProcessed)
-            {
-                ShowHotkey(true, "请同时按住 Ctrl、Alt 或 Shift 再按其他键，按 Esc 取消。");
-                return;
-            }
-            var gesture = new KeyGesture(key, modifiers);
-            value = new KeyGestureConverter().ConvertToInvariantString(gesture)!;
-        }
-        catch (Exception ex) when (ex is NotSupportedException or ArgumentException or FormatException)
-        {
-            ShowHotkey(true, "不支持这个组合键，请重试或按 Esc 取消。");
-            return;
-        }
-        ApplyHotkey(value);
     }
 
     private void Sources()
@@ -464,119 +379,86 @@ internal partial class PreferencesWindow : Window
         Width = display, Height = display
     };
 
-    private static Viewbox Miniature(string theme)
+    private static Viewbox Miniature(string theme, string accent)
     {
-        var picture = new Grid { Width = 184, Height = 81 };
-        static Brush Paint(string color) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
-        void Half(bool dark, Rect clip)
+        // Fixed coordinates keep the split view aligned as the window shrinks.
+        var picture = new Grid { Width = 256, Height = 132 };
+        void Layer(bool dark, Rect clip)
         {
+            static Color Paint(string hex) => (Color)ColorConverter.ConvertFromString(hex);
             var scene = new Grid { Clip = new RectangleGeometry(clip) };
-            var wallpaper = new Border
-            {
-                CornerRadius = new CornerRadius(9),
-                Background = new LinearGradientBrush(
-                    (Color)ColorConverter.ConvertFromString(dark ? "#204785" : "#D0EAFF"),
-                    (Color)ColorConverter.ConvertFromString(dark ? "#133B99" : "#86BFFF"), 55)
-            };
-            scene.Children.Add(wallpaper);
+            var background = new LinearGradientBrush(
+                Paint(dark ? "#3863B6" : "#AED6FF"), Paint(dark ? "#202F63" : "#CFD8FF"), 35);
+            scene.Children.Add(new Border { CornerRadius = new CornerRadius(11), Background = background });
             scene.Children.Add(new System.Windows.Shapes.Path
             {
-                Data = Geometry.Parse("M0 44Q70 45 94 0H175Q184 0 184 9V72Q184 81 175 81H9Q0 81 0 72Z"),
-                Fill = new LinearGradientBrush(
-                    (Color)ColorConverter.ConvertFromString(dark ? "#527CFF" : "#568FDF"),
-                    (Color)ColorConverter.ConvertFromString(dark ? "#1F3EAA" : "#C5E3FF"), 72)
+                Data = Geometry.Parse("M94 132Q160 65 256 54V121Q256 132 245 132Z"),
+                Fill = new LinearGradientBrush(Paint(dark ? "#294A97" : "#78A3F7"), Paint(dark ? "#13295A" : "#486FD4"), 50)
             });
-            scene.Children.Add(new System.Windows.Shapes.Path
-            {
-                Data = Geometry.Parse("M92 81Q117 45 184 41V72Q184 81 175 81Z"),
-                Fill = Paint(dark ? "#1C3583" : "#69A7F4")
-            });
-            var stack = new StackPanel();
-            for (var i=0; i<3; i++)
-            {
-                var strip = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(5, 0, 0, 0) };
-                if (i == 0) strip.Children.Add(Hat(32, 13));
-                else strip.Children.Add(new Border { Width = 6, Height = 6, CornerRadius = new CornerRadius(2),
-                    Background = i == 1 ? Brushes.White : Paint("#FFBC48"), Margin = new Thickness(1, 0, 3, 0) });
-                strip.Children.Add(new Border { Width = i == 1 ? 53 : 35, Height = 3,
-                    Background = Paint(i == 1 ? "#EBF3FF" : dark ? "#BCCBE4" : "#8798B5"),
-                    CornerRadius = new CornerRadius(2), Margin = new Thickness(4, 0, 0, 0) });
-                var band = new Border { Height = 14, Child = strip, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 1, 0, 0) };
-                if (i == 1) band.SetResourceReference(BackgroundProperty, "AccentBrush");
-                stack.Children.Add(band);
-            }
-            scene.Children.Add(new Border { Width = 132, Height = 55, Background = Paint(dark ? "#222633" : "#FCFDFF"),
-                CornerRadius = new CornerRadius(7), Child = stack, Padding = new Thickness(5, 4, 5, 4) });
+            var mode = dark ? "Dark" : "Light";
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.UriSource = new Uri($"pack://application:,,,/Ray;component/Appearance/{accent}-{mode}.png");
+            image.DecodePixelWidth = 512;
+            image.EndInit();
+            image.Freeze();
+            scene.Children.Add(new Image { Source = image, Stretch = Stretch.Uniform,
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius=10, ShadowDepth=3, Opacity=.25 } });
             picture.Children.Add(scene);
         }
-        if (theme == "System")
+        if (theme=="System")
         {
-            Half(false, new Rect(0, 0, 92, 81));
-            Half(true, new Rect(92, 0, 92, 81));
+            Layer(false, new Rect(0, 0, 128, 132));
+            Layer(true, new Rect(128, 0, 128, 132));
         }
-        else Half(theme == "Dark", new Rect(0, 0, 184, 81));
-        return new Viewbox { Child = picture, Stretch = Stretch.Fill };
+        else Layer(theme=="Dark", new Rect(0, 0, 256, 132));
+        return new Viewbox { Child = picture, Stretch = Stretch.Uniform };
     }
 
     private void Appearance()
     {
-        var themes = new UniformGrid { Rows = 1, Margin = new Thickness(-5, 0, -5, 0) };
-        var accents = new StackPanel { Orientation = Orientation.Horizontal };
-        var refresh = new List<Action>();
-        void AddChoice(Panel panel, string title, FrameworkElement content, Action apply)
-        {
-            var button = LinkButton(title, () =>
-            {
-                apply();
-                model.Changed();
-                foreach (var update in refresh) update();
-            });
-            button.Content = content;
-            button.ToolTip = title;
-            button.Padding = new Thickness(0);
-            button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-            button.Margin = panel == themes ? new Thickness(4,0,4,0) : new Thickness(10,0,0,0);
-            AutomationProperties.SetName(button, title);
-            panel.Children.Add(button);
-        }
+        var refreshAccent = new List<Action>();
+        var themes = new UniformGrid { Rows=1, Margin=new Thickness(-8,0,-8,0) };
         foreach (var (theme, title) in new[] { ("System","跟随系统"), ("Light","浅色"), ("Dark","深色") })
         {
-            var label = LabelText(title, 13);
-            label.HorizontalAlignment = HorizontalAlignment.Center;
-            label.Margin = new Thickness(0, 6, 0, 0);
-            var outline = new Border { Child = Miniature(theme), Height = 89, BorderThickness = new Thickness(2),
-                Padding = new Thickness(2), CornerRadius = new CornerRadius(12) };
-            var stack = new StackPanel();
-            stack.Children.Add(outline);
-            stack.Children.Add(label);
-            AddChoice(themes, title, stack, () => Settings.Theme = theme);
-            refresh.Add(() =>
+            var choice = new RadioButton
             {
-                bool chosen = Settings.Theme == theme;
-                if (chosen) outline.SetResourceReference(BorderBrushProperty, "AccentBrush");
-                else outline.BorderBrush = Brushes.Transparent;
-                label.SetResourceReference(ForegroundProperty, chosen ? "LinkCaretBrush" : "PrefsMutedBrush");
-                label.FontWeight = chosen ? FontWeights.SemiBold : FontWeights.Normal;
-            });
+                Tag=title, IsChecked=Settings.Theme==theme,
+                Cursor=Cursors.Hand, Margin=new Thickness(8,0,8,0), FontSize=15,
+                Template=(ControlTemplate)FindResource("ThemeChoice")
+            };
+            choice.SetResourceReference(ForegroundProperty, "TextBrush");
+            AutomationProperties.SetName(choice, title);
+            choice.Checked += (_, _) => { Settings.Theme=theme; model.Changed(); };
+            refreshAccent.Add(() => choice.Content=Miniature(theme, Settings.Accent));
+            themes.Children.Add(choice);
         }
         PageBody.Children.Add(themes);
+
+        var accents = new StackPanel { Orientation=Orientation.Horizontal, Margin=new Thickness(0,18,0,24) };
+        accents.Children.Add(LabelText("强调色"));
         foreach (var (accent, title, color) in new[] { ("Blue","经典蓝","#2563EB"), ("Crimson","绯红","#CE233E") })
         {
             var check = Symbol("M4 13l5 5L20 6", 16, "SelectedTextBrush");
             var dot = new Border { Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)),
                 Child = check, CornerRadius = new CornerRadius(12), Width = 23, Height = 23 };
-            var outline = new Border { Child = dot, CornerRadius = new CornerRadius(16),
-                Padding = new Thickness(3), BorderThickness = new Thickness(1) };
-            AddChoice(accents, title, outline, () => Settings.Accent = accent);
-            refresh.Add(() =>
+            var button = LinkButton(title, () =>
             {
-                bool chosen = accent == Settings.Accent;
-                check.Visibility = chosen ? Visibility.Visible : Visibility.Hidden;
-                if (chosen) outline.SetResourceReference(BorderBrushProperty, "AccentBrush");
-                else outline.BorderBrush = Brushes.Transparent;
+                if (Settings.Accent==accent) return;
+                Settings.Accent=accent;
+                model.Changed();
+                foreach (var refresh in refreshAccent) refresh();
             });
+            button.Content=dot;
+            refreshAccent.Add(() => check.Visibility=Settings.Accent==accent ? Visibility.Visible : Visibility.Hidden);
+            button.Margin=new Thickness(12,0,0,0);
+            button.BorderThickness=new Thickness(0);
+            button.Padding=new Thickness(2);
+            button.ToolTip=title;
+            AutomationProperties.SetName(button, title);
+            accents.Children.Add(button);
         }
-        foreach (var update in refresh) update();
-        PageBody.Children.Add(Row("强调色", "", accents));
+        foreach (var refresh in refreshAccent) refresh();
+        PageBody.Children.Add(accents);
     }
 }

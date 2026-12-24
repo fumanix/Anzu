@@ -104,6 +104,7 @@ internal partial class LauncherWindow : Window, IDisposable
     }
     public void Toggle()
     {
+        if (preferences?.Recording==true) return;
         if (IsVisible && IsActive) Dismiss();
         else Wake();
     }

@@ -10,7 +10,7 @@ internal sealed class Options
 {
     public int SchemaVersion { get; set; } = 1;
     public string Hotkey { get; set; } = "Alt+Space";
-    public string Theme { get; set; } = "Dark";
+    public string Theme { get; set; } = "System";
     public string Accent { get; set; } = "Blue";
     public bool Apps { get; set; } = true;
     public bool WindowsSearch { get; set; } = true;

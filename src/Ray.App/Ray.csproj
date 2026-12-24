@@ -29,6 +29,7 @@
     <EmbeddedResource Include="..\..\plugins\github\plugin.json" LogicalName="github.plugin.json" />
     <EmbeddedResource Include="..\..\plugins\greeting\plugin.json" LogicalName="greeting.plugin.json" />
     <Resource Include="..\..\assets\brand\png\*.png" Link="Brand\%(Filename)%(Extension)" />
+    <Resource Include="..\..\assets\appearance\*.png" Link="Appearance\%(Filename)%(Extension)" />
     <Content Include="..\..\assets\brand\RayTray.ico" Link="RayTray.ico" TargetPath="RayTray.ico" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="TlbImp-Microsoft.Search.Interop" Version="1.0.0" />
     <EmbeddedResource Include="Sources\Pinyin.txt" LogicalName="Pinyin.txt" />

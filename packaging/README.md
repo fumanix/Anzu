@@ -1,8 +1,8 @@
 # Ray Windows 安装说明
 
-双击 Ray-Setup-0.0.8-x64.exe，按 Windows 提示授权安装。向导默认选择系统的 64 位 Program Files 下的 Ray 文件夹。可点“浏览”改到本机固定磁盘上的新目录，例如 D:\Apps\Ray。请使用管理员管理的父目录。开始菜单会创建快捷方式，桌面图标可选。日常搜索无需管理员权限。
+双击 Ray-Setup-0.0.9-x64.exe，按 Windows 提示授权安装。向导默认选择系统的 64 位 Program Files 下的 Ray 文件夹。可点“浏览”改到本机固定磁盘上的新目录，例如 D:\Apps\Ray。请使用管理员管理的父目录。开始菜单会创建快捷方式，桌面图标可选。日常搜索无需管理员权限。
 
-如果没有系统级 x64 .NET 10 桌面运行时，向导将在安装前提示联网，从微软获取约 57.2 MiB 的运行时并校验 SHA-256。离线电脑请先从微软安装相应的桌面运行时。0.0.8 使用 Ray 开发自签名证书，Windows 可能提示未知发布者。请从可信来源获取并核对 SHA-256。
+如果没有系统级 x64 .NET 10 桌面运行时，向导将在安装前提示联网，从微软获取约 57.2 MiB 的运行时并校验 SHA-256。离线电脑请先从微软安装相应的桌面运行时。0.0.9 使用 Ray 开发自签名证书，Windows 可能提示未知发布者。请从可信来源获取并核对 SHA-256。
 
 从旧版 Anzu 升级到 Ray 时，请先从托盘退出旧版并在 Windows 中卸载旧程序，保留本地数据。旧版更新器不能安装 Ray。运行 Ray 安装包，使用新的安装目录，不要与旧版共用目录。
 
@@ -10,7 +10,9 @@
 
 按 Ctrl + , 打开“偏好设置 → 关于”，可关闭默认开启的每日更新检查，也可手动检查。发现 GitHub 新正式版时，点击“立即更新”下载应用更新包，校验签名并按 Windows 提示授权。更新完成后自动重启 Ray，保留设置和外部插件。
 
-Ray 独立运行，无需 Listary 或 Everything。按 Alt + Space 唤起，输入 / 浏览磁盘。文件名搜索默认使用 Windows Search，仅在系统已索引的位置查找。可在偏好设置启用本机 Everything，未运行时回退到已启用的 Windows Search。Ray 不接管“打开／另存为”对话框。
+在“偏好设置 → 常规”中，可选择双击 Ctrl、录制组合键或仅从托盘唤起。按 Esc 可取消录制。外观可选择跟随系统、浅色或深色，并切换经典蓝或绯红强调色。
+
+Ray 独立运行，无需 Listary 或 Everything。默认按 Alt + Space 唤起，输入 / 浏览磁盘。文件名搜索默认使用 Windows Search，仅在系统已索引的位置查找。可在偏好设置启用本机 Everything，未运行时回退到已启用的 Windows Search。Ray 不接管“打开／另存为”对话框。
 
 普通搜索将应用、文件和目录的路径放在名称下方。桌面应用显示可执行文件路径，只有 Windows 应用标识的条目显示系统启动地址。按住 Shift 或 Ctrl 时，可复制或定位的应用会在右侧显示操作提示。普通关键词搜索默认隐藏 EXE、安装包和快捷方式文件。需要查找这些文件时，输入完整扩展名（如 `Ray.exe` 或 `.msi`），或直接浏览所在目录。
 
@@ -28,7 +30,7 @@ Ray 独立运行，无需 Listary 或 Everything。按 Alt + Space 唤起，输�
 
 在“偏好设置 → 插件”点击“添加示例”，开启后试用 `gh Ray` 和 `hi 小明`。添加第三方插件时，点“打开插件目录”，将解压后含 plugin.json 的文件夹放入，刷新并开启。更改配置后需刷新并重新启用。移除时删除对应插件文件夹再刷新。详见 [插件说明](https://github.com/fumanix/Ray/blob/main/docs/ray-plugins.md)。
 
-按 Alt + Space 唤起，输入关键词和空格。以下三个内置插件可在“偏好设置 → 插件”独立开关。Ctrl + K 查看当前结果的可用操作。
+唤起 Ray 后，输入关键词和空格。以下三个内置插件可在“偏好设置 → 插件”独立开关。Ctrl + K 查看当前结果的可用操作。
 
 - 快速翻译。在“翻译设置”选择 DeepSeek、通义千问、Azure 或百度翻译，保存对应凭据后点击“试译”。输入 `fy hello` 或 `fy ja 你好`，默认停顿 0.5 秒后发送原文至当前服务，可能产生费用。关闭自动翻译后按 Enter 发送。译文在 Ray 内显示，按 Enter 复制。
 - 进程管理。输入 `kill 微信` 按名称查找，或用 `kill 1234` 指定 PID。Enter 请求正常关闭，Shift + Enter 复制 PID。强制结束可能丢失未保存的数据，需通过动作菜单或 Ctrl + Shift + Enter 发起并确认。
@@ -50,16 +52,16 @@ Ray 不保存翻译记录。密钥由 Windows 按用户加密保存，卸载会�
 ./packaging/Sign-DevelopmentFile.ps1 -VerifyOnly -Thumbprint <证书指纹> -Path <待验证文件>
 ~~~
 
-验证限定指定的开发签名身份，检查 Windows 文件摘要、CMS 签名、RFC 3161 时间戳和时间戳证书链。离线校验不查询吊销状态。仅对开发证书接受明确的根不受信任结果。GitHub 正式版标记仅表示发布渠道。0.0.8 仍为自签名，未取得 Windows 公共信任。使用公共信任的代码签名证书时应采用标准发布验签。
+验证限定指定的开发签名身份，检查 Windows 文件摘要、CMS 签名、RFC 3161 时间戳和时间戳证书链。离线校验不查询吊销状态。仅对开发证书接受明确的根不受信任结果。GitHub 正式版标记仅表示发布渠道。0.0.9 仍为自签名，未取得 Windows 公共信任。使用公共信任的代码签名证书时应采用标准发布验签。
 
 ## 重新构建未签名测试包
 
 在项目根目录使用 PowerShell 7、.NET 10 SDK 和 Inno Setup 7.1.1。预先准备可信的编译器，用全新输出目录构建。ZIP 只供发布审计和文件校验，正常安装请使用 EXE。
 
 ~~~powershell
-dotnet publish src/Ray.App -c Release --self-contained false -o src/Ray.App/bin/unsigned-0.0.8
-./packaging/Build-Package.ps1 -PublishDir src/Ray.App/bin/unsigned-0.0.8 -Version 0.0.8
-./packaging/Build-Installer.ps1 -Stage packaging/dist/Ray-0.0.8-win-x64 -Compiler src/Ray.App/bin/tools/inno/ISCC.exe
+dotnet publish src/Ray.App -c Release --self-contained false -o src/Ray.App/bin/unsigned-0.0.9
+./packaging/Build-Package.ps1 -PublishDir src/Ray.App/bin/unsigned-0.0.9 -Version 0.0.9
+./packaging/Build-Installer.ps1 -Stage packaging/dist/Ray-0.0.9-win-x64 -Compiler src/Ray.App/bin/tools/inno/ISCC.exe
 ~~~
 
 只使用本机可信构建生成的 Stage。哈希清单用于发现缺漏和意外修改，无法证明发布者身份。正式分发前请核验第三方许可、升级运行时固定版本与对应哈希、签署程序和安装包，再重新生成分发校验值。

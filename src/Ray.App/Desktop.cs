@@ -79,6 +79,7 @@ internal sealed class Desktop : IDisposable
     private readonly int taskbar = RegisterWindowMessage("TaskbarCreated");
     private int currentId;
     private string currentGesture="";
+    private readonly DoubleCtrl doubleCtrl = new();
     private TrayData tray;
     private const int TrayEvent=0x802B;
     private const string RunKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -120,6 +121,9 @@ internal sealed class Desktop : IDisposable
     private nint Message(nint hwnd,int msg,nint w,nint l,ref bool handled)
     {
         if (msg==taskbar || msg==0x2E0) AddTray();
+        // Leave WM_INPUT unhandled so Windows can clean up foreground input.
+        if (msg==0xFF && currentGesture==DoubleCtrl.Gesture && doubleCtrl.Process(l))
+            window.Toggle();
         if (msg==0x312 && currentId!=0 && w==currentId)
         {
             window.Toggle();
@@ -155,7 +159,13 @@ internal sealed class Desktop : IDisposable
     {
         if (currentGesture==value) return null;
         int next=currentId==1 ? 2 : 1;
-        if (value!="")
+        bool combination=value!="" && value!=DoubleCtrl.Gesture;
+        if (value==DoubleCtrl.Gesture)
+        {
+            if (!doubleCtrl.Register(source.Handle))
+                return "无法启用双击 Ctrl，已保留原设置。";
+        }
+        else if (combination)
         {
             try
             {
@@ -164,13 +174,24 @@ internal sealed class Desktop : IDisposable
                     gesture.Key is Key.None or Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
                     return "请选择修饰键和普通键的组合。";
                 if (!RegisterHotKey(source.Handle,next,(uint)gesture.Modifiers|0x4000,KeyInterop.VirtualKeyFromKey(gesture.Key)))
-                    return "快捷键已占用，请换一个组合或使用托盘。";
+                    return "组合键已被占用或不可用，请换一组。原设置已保留。";
             }
             catch (Exception ex) when (ex is FormatException or NotSupportedException or ArgumentException)
             { return "无法识别这个组合，请重新录制。"; }
         }
-        if (currentId!=0) UnregisterHotKey(source.Handle,currentId);
-        currentId=value=="" ? 0 : next;
+        // Keep the previous binding until registration of the replacement succeeds.
+        if (currentGesture==DoubleCtrl.Gesture && !doubleCtrl.Register(0))
+        {
+            if (combination) UnregisterHotKey(source.Handle,next);
+            return "无法关闭双击 Ctrl，已保留原设置。";
+        }
+        if (currentId!=0 && !UnregisterHotKey(source.Handle,currentId))
+        {
+            if (combination) UnregisterHotKey(source.Handle,next);
+            if (value==DoubleCtrl.Gesture) doubleCtrl.Register(0);
+            return "无法更换快捷键，已保留原设置。";
+        }
+        currentId=combination ? next : 0;
         currentGesture=value;
         return null;
     }
@@ -212,7 +233,8 @@ internal sealed class Desktop : IDisposable
 
     public void Dispose()
     {
-        if (currentId!=0) UnregisterHotKey(tray.Window,currentId);
+        if (currentGesture==DoubleCtrl.Gesture) doubleCtrl.Register(0);
+        if (currentId!=0 && !source.IsDisposed) UnregisterHotKey(source.Handle,currentId);
         if (tray.Window!=0) Shell_NotifyIcon(2,ref tray);
         if (tray.Icon!=0) DestroyIcon(tray.Icon);
         if (!source.IsDisposed) source.RemoveHook(Message);

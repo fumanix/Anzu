@@ -1,17 +1,65 @@
 <Window x:Class="Ray.App.PreferencesWindow" x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="864" Height="608" WindowStartupLocation="CenterScreen"
+        Width="1060" Height="684" WindowStartupLocation="CenterScreen"
         Title="Ray 偏好设置" Icon="/Ray;component/Brand/ray-256.png"
         ResizeMode="NoResize" WindowStyle="None" UseLayoutRounding="True"
         Background="{DynamicResource PrefsPaneBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="15" TextOptions.TextFormattingMode="Ideal"
-        PreviewKeyDown="OnPreviewKey">
+        PreviewKeyDown="OnPreviewKey" PreviewKeyUp="OnPreviewKeyUp">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="30" ResizeBorderThickness="0" GlassFrameThickness="0"
                       CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
     <Window.Resources>
+        <ControlTemplate x:Key="ThemeChoice" TargetType="RadioButton">
+            <StackPanel Background="Transparent">
+                <ContentPresenter/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                    <Border x:Name="ring" Width="20" Height="20" CornerRadius="10" BorderThickness="2"
+                            BorderBrush="{DynamicResource PrefsMutedBrush}" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="title" Text="{TemplateBinding Tag}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="ring" Property="BorderBrush" Value="{DynamicResource LinkCaretBrush}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter TargetName="ring" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                    <Setter TargetName="ring" Property="BorderThickness" Value="6"/>
+                    <Setter TargetName="ring" Property="Background" Value="{DynamicResource SelectedTextBrush}"/>
+                    <Setter TargetName="title" Property="Foreground" Value="{DynamicResource LinkCaretBrush}"/>
+                    <Setter TargetName="title" Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <ControlTemplate x:Key="HotkeyMenu" TargetType="ContextMenu">
+            <Border CornerRadius="13" Padding="6" Background="{DynamicResource PrefsPaneBrush}"
+                    BorderBrush="{DynamicResource PrefsBorderBrush}" BorderThickness="1">
+                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </Border>
+        </ControlTemplate>
+        <ControlTemplate x:Key="HotkeyOption" TargetType="MenuItem">
+            <Border x:Name="item" CornerRadius="8" Padding="10,0" Height="40" Background="Transparent">
+                <DockPanel VerticalAlignment="Center">
+                    <ContentPresenter ContentSource="Icon" Width="18" Margin="0,0,9,0"/>
+                    <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}"
+                               FontSize="12" Foreground="{DynamicResource PrefsMutedBrush}" VerticalAlignment="Center"/>
+                    <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter TargetName="item" Property="Background" Value="{DynamicResource PrefsTileBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource LinkCaretBrush}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter TargetName="item" Property="Background" Value="{DynamicResource PrefsSelectionBrush}"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
         <Style TargetType="Button">
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>

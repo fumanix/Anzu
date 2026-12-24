@@ -8,7 +8,7 @@
 一款 Windows 键盘启动器。打开应用、查找文件、计算和翻译，都在同一个搜索框里。</p>
 
 <p align="center">
-  <a href="https://github.com/fumanix/Ray/releases/download/v0.0.8/Ray-Setup-0.0.8-x64.exe"><strong>下载 Windows x64 版 · 2.73 MiB</strong></a>
+  <a href="https://github.com/fumanix/Ray/releases/download/v0.0.9/Ray-Setup-0.0.9-x64.exe"><strong>下载 Windows x64 版 · 3.02 MiB</strong></a>
   · <a href="#安装与第一次搜索">安装指南</a>
   · <a href="https://github.com/fumanix/Ray/releases/latest">版本记录</a>
 </p>
@@ -24,15 +24,17 @@
 
 ## 安装与第一次搜索
 
+**已安装 Ray 0.0.8？** 打开「偏好设置 → 关于」，点击「检查更新」，看到 0.0.9 后选择「立即更新」。
+
 **原 Anzu 用户**　请先退出并卸载旧程序，保留本地配置，再安装 Ray。旧版更新器无法完成本次改名升级。首次启动 Ray 时可选择将旧数据目录重命名为 `%LOCALAPPDATA%\Ray`，选择“否”则保留旧目录并使用全新配置。
 
-1. **[下载 Ray 0.0.8 安装包](https://github.com/fumanix/Ray/releases/download/v0.0.8/Ray-Setup-0.0.8-x64.exe)**。适用于 Windows x64。请选以 `.exe` 结尾的文件，更新包和源码 ZIP 无需下载。
+1. **[下载 Ray 0.0.9 安装包](https://github.com/fumanix/Ray/releases/download/v0.0.9/Ray-Setup-0.0.9-x64.exe)**。适用于 Windows x64。请选以 `.exe` 结尾的文件，更新包和源码 ZIP 无需下载。
 2. **运行安装向导**。按提示授权，沿用默认目录 `C:\Program Files\Ray`，也可以点“浏览”改位置。安装包不含 x64 .NET 10 桌面运行时，缺少时向导会提示从微软下载。
 3. **从开始菜单打开 Ray**。按 <kbd>Alt</kbd> + <kbd>Space</kbd>，输入 `记事本`，按 <kbd>Enter</kbd> 打开。下次在其他窗口里也能用同一组按键唤起搜索。
 
-> 当前版本使用带时间戳的开发自签名证书，Windows 可能显示“未知发布者”。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fumanix/Ray/releases/download/v0.0.8/Ray-Setup-0.0.8-x64.exe.sha256)。无需导入证书。
+> 当前版本使用带时间戳的开发自签名证书，Windows 可能显示“未知发布者”。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fumanix/Ray/releases/download/v0.0.9/Ray-Setup-0.0.9-x64.exe.sha256)。无需导入证书。
 
-**快捷键已被占用？** 从系统托盘打开“偏好设置 → 常规”，点击“唤起快捷键”录制其他组合键，或选“仅从托盘唤起”。使用默认组合键时，Ray 会接管 Windows 的 Alt + Space 窗口菜单快捷键。
+**快捷键已被占用？** 从系统托盘打开“偏好设置 → 常规”，点击“唤起快捷键”更换组合键，或选“仅从托盘唤起”。使用默认组合键时，Ray 会接管 Windows 的 Alt + Space 窗口菜单快捷键。
 
 ## 还记得文件名，忘了存在哪？
 
@@ -98,7 +100,7 @@ Ray 可以独立使用，无需安装 Listary 或 Everything。默认搜索范�
 
 ![内置插件和外部插件](docs/images/plugin-list.png)
 
-[下载插件模板](https://github.com/fumanix/Ray/releases/download/v0.0.8/Ray-Plugin-Templates-0.0.8.zip) · [安装和编写插件](docs/ray-plugins.md)
+[下载插件模板](https://github.com/fumanix/Ray/releases/download/v0.0.9/Ray-Plugin-Templates-0.0.9.zip) · [安装和编写插件](docs/ray-plugins.md)
 
 </details>
 
@@ -122,7 +124,9 @@ Ray 可以独立使用，无需安装 Listary 或 Everything。默认搜索范�
 | Esc | 清空输入、返回或收起搜索框 |
 | Ctrl + ,、F1 | 打开偏好设置、查看快捷键提示 |
 
-目前可自定义全局唤起组合键。表中的框内快捷键固定。
+从 0.0.9 起，在「常规 → 唤起快捷键」选 **双击 Ctrl** 即可连续轻按两次 Ctrl 唤起 Ray。也可以选「录制组合键」，按下组合键后松开即可保存。按 Esc 取消，遇到冲突会保留原设置。表中的搜索框快捷键固定。
+
+在「常规 → 外观」点击预览图或名称，可切换跟随系统、浅色和深色。强调色可选经典蓝或绯红，修改立即生效。
 
 </details>
 
