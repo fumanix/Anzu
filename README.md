@@ -1,106 +1,144 @@
 <p align="center">
-  <img src="assets/brand/png/anzu-128.png" width="88" alt="Anzu 红帽图标">
+  <img src="assets/brand/png/anzu-128.png" width="80" alt="Anzu">
 </p>
 
 <h1 align="center">Anzu</h1>
 
-<p align="center"><strong>Windows 键盘启动器</strong><br>
-按下 <kbd>Alt</kbd> + <kbd>Space</kbd>，用一个搜索框打开应用、查找文件、计算和翻译。</p>
+<p align="center"><strong>按下 <kbd>Alt</kbd> + <kbd>Space</kbd>，输入名字，回车打开。</strong><br>
+一款 Windows 键盘启动器。打开应用、查找文件、计算和翻译，都在同一个搜索框里。</p>
 
 <p align="center">
-  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Setup-0.0.7-x64.exe"><strong>下载 Windows x64 正式版 · 2.73 MiB</strong></a>
-  · <a href="https://github.com/fumanix/Anzu/releases">所有版本</a>
-  · <a href="docs/anzu-plugins.md">插件指南</a>
-  · <a href="packaging/README.md">安装与打包</a>
+  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Setup-0.0.7-x64.exe"><strong>下载 Windows x64 版 · 2.73 MiB</strong></a>
+  · <a href="#安装与第一次搜索">安装指南</a>
+  · <a href="https://github.com/fumanix/Anzu/releases/latest">版本记录</a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/calculator.png">
-    <img src="docs/images/calculator-light.png" alt="在 Anzu 中直接计算，按回车复制结果" width="620">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.png">
+    <img src="docs/images/search-light.png" alt="输入微信，按 Enter 打开微信，按 Alt + 3 打开企业微信" width="820">
   </picture>
 </p>
 
-**想打开微信，记得拼音首字母就够了。** 输入 `wx`，选中微信，按 Enter 启动。找文件时输入文件名，看路径区分同名文档。想打开所在文件夹，按 Ctrl + Enter 即可。
+电脑上装了微信、微信开发者工具和企业微信？输入 `微信`，看图标和路径就能分清。像图中这样，按 **Enter** 打开第一项，按 **Alt + 3** 直接打开企业微信。想再少打几个字，试试拼音首字母 `wx`。
 
-Anzu 可以独立使用。默认通过 Windows Search 查找已索引的本机文件，也可以接入已运行的 Everything。无需安装 Listary。
+## 安装与第一次搜索
 
-## 第一次使用
+1. **[下载 Anzu 0.0.7 安装包](https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Setup-0.0.7-x64.exe)**。适用于 Windows x64。请选以 `.exe` 结尾的文件，更新包和源码 ZIP 无需下载。
+2. **运行安装向导**。按提示授权，沿用默认目录 `C:\Program Files\Anzu`，也可以点“浏览”改位置。安装包不含 x64 .NET 10 桌面运行时，缺少时向导会提示从微软下载。
+3. **从开始菜单打开 Anzu**。按 <kbd>Alt</kbd> + <kbd>Space</kbd>，输入 `记事本`，按 <kbd>Enter</kbd> 打开。下次在其他窗口里也能用同一组按键唤起搜索。
 
-1. 从 [GitHub Releases](https://github.com/fumanix/Anzu/releases/tag/v0.0.7) 下载以 `-x64.exe` 结尾的安装包。当前正式版为 **0.0.7**，使用开发自签名证书，Windows 可能显示“未知发布者”。请核对[校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Setup-0.0.7-x64.exe.sha256)，无需导入证书。
-2. 运行向导并授权安装。默认目录为 `C:\Program Files\Anzu`，首次安装可以更改。2.73 MiB 的安装包不含运行时。缺少 x64 .NET 10 桌面运行时时，向导会提示从微软获取。
-3. 从开始菜单启动 Anzu，按 **Alt + Space** 唤起。若与其他启动器冲突，从托盘打开偏好设置，在“常规”里重新录制热键。主题和强调色也可以在“常规 → 外观”中更改。
+> 当前版本使用带时间戳的开发自签名证书，Windows 可能显示“未知发布者”。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Setup-0.0.7-x64.exe.sha256)。无需导入证书。
 
-## 在搜索框里试一试
+**快捷键已被占用？** 从系统托盘打开“偏好设置 → 常规”，点击“唤起快捷键”录制其他组合键，或选“仅从托盘唤起”。使用默认组合键时，Anzu 会接管 Windows 的 Alt + Space 窗口菜单快捷键。
 
-| 想做什么 | 输入 | 接下来 |
+## 还记得文件名，忘了存在哪？
+
+准备出门旅行，表格在文档里，照片在另一个文件夹里。输入 `旅行`，文件和文件夹会一起列出来。看第二行路径，就知道打开的是哪一份。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/files-dark.png">
+    <img src="docs/images/files-light.png" alt="搜索旅行，找到旅行计划表、照片文件夹和清单" width="648">
+  </picture>
+</p>
+
+- **接着编辑**　按 Enter 打开选中的文件。
+- **找同一目录里的其他资料**　按 Ctrl + Enter 打开所在位置。
+- **复制路径备用**　按 Shift + Enter 复制完整路径。
+
+Anzu 可以独立使用，无需安装 Listary 或 Everything。默认搜索范围由 Windows Search 索引决定。找不到文件时，打开“偏好设置 → 搜索 → 检查索引范围”。如果你已启动 Everything，可以在这里开启“优先使用 Everything”。知道目录时，也可以直接输入 `D:\` 浏览。
+
+## 算完就复制，回到原来的窗口
+
+三张票每张 128 元，再加 56 元车费。直接输入 `128*3+56`，按 Enter 复制结果，回到聊天窗口粘贴就行。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/calc-dark.png">
+    <img src="docs/images/calc-light.png" alt="在搜索框输入 128*3+56，按回车复制结果 440" width="648">
+  </picture>
+</p>
+
+## 翻译一句话，留在搜索框里
+
+输入 `fy See you tomorrow.`，停顿半秒就能看到译文。按 Enter 复制。要指定目标语言，试试 `fy ja 明天见`。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/translate-dark.png">
+    <img src="docs/images/translate-light.png" alt="输入 fy See you tomorrow.，框内显示明天见。" width="648">
+  </picture>
+</p>
+
+**首次使用需配置翻译服务。** 在“偏好设置 → 插件 → 快速翻译 → 设置”选择 DeepSeek、通义千问、Azure 或百度翻译，保存自己的凭据后点击“试译”。开启自动翻译时，停顿 0.5 秒后会把原文发给所选服务，可能产生费用。关闭后按 Enter 才会发送。[查看配置与隐私说明](docs/anzu-plugins.md#翻译与隐私)
+
+*文中的文件、路径和译文用于演示，实际结果取决于本机内容和所选服务。*
+
+## 把常做的事变成几个字母
+
+| 想做什么 | 在搜索框中输入 | 接下来 |
 | --- | --- | --- |
-| 打开应用 | `微信`、`weixin` 或 `wx` | 用中文、拼音或首字母搜索已安装的应用 |
-| 查找文件 | `会议纪要` | 根据路径选文件，按 Ctrl + Enter 定位 |
-| 浏览目录 | `/`、`~` 或 `D:\` | 查看磁盘、个人文件夹或指定目录，进入后继续输入筛选 |
-| 随手计算 | `0.1+0.2` 或 `=24*365` | 按 Enter 复制计算结果 |
-| 翻译文字 | `fy hello` 或 `fy ja 你好` | 停顿 0.5 秒自动翻译，按 Enter 复制译文 |
-| 打开终端 | `cmd`、`psh` | 管理员模式用 `cmda` 或 `psha` |
-| 创建空文件 | `touch 会议记录.md` | 在资源管理器中唤起 Anzu，文件已存在时不会覆盖 |
-| 关机或重启 | `shutdown`、`reboot` | 需要二次确认，默认取消 |
-| 关闭应用 | `kill 微信` | 按 Ctrl + K 核对进程，再按需请求关闭主窗口 |
-| 查端口占用 | `port 8080` | 查看本机 TCP 监听和 UDP 占用，按 Enter 复制 PID |
+| 在当前文件夹打开终端 | `cmd` 或 `psh` | 在资源管理器中唤起，核对工作目录，带盾牌的选项会申请管理员权限 |
+| 新建文件 | `touch 会议记录.md` | 在当前资源管理器目录创建空文件，已有同名文件会保留 |
+| 关闭应用 | `kill 微信` | 按 Ctrl + K 查看操作，先尝试正常关闭，注意保存工作 |
+| 查端口占用 | `port 8080` | 查看占用端口的进程，按 Enter 复制 PID |
+| 关机或重启 | `shutdown` 或 `reboot` | 执行前再次确认，默认选中取消 |
 
-应用、文件和文件夹在名称下显示路径。桌面应用显示程序路径，仅有 Windows 应用标识时显示系统启动地址。按住 Ctrl 或 Shift 可在右侧查看定位或复制提示。常规搜索默认隐藏 EXE、安装包和快捷方式文件，需要时可以输入 `.exe`、`.msi` 等扩展名或直接浏览目录。
-
-### 常用快捷键
-
-| 按键 | 作用 |
-| --- | --- |
-| **↑ / ↓**、**Enter** | 选择并执行当前结果 |
-| **Alt + 1 … 6** | 执行当前可见的第 1 至 6 项 |
-| **Ctrl + K** | 查看所选结果的操作，例如打开文件位置、复制路径或设为首选 |
-| **Ctrl + Enter**、**Shift + Enter** | 定位文件或复制路径。在进程列表中 Shift + Enter 复制 PID |
-| **Esc** | 清空输入、返回上一级或收起搜索框 |
-| **Ctrl + ,**、**F1** | 打开偏好设置、查看快捷键帮助 |
-
-## 命令与插件
-
-在“偏好设置 → 命令”中开关七个常用命令或修改关键词。点击“预览命令效果”即可查看当前配置下的结果，预览时不会执行命令。终端默认在唤起时的本地资源管理器目录打开，未识别到目录时使用用户主目录。
-
-在“偏好设置 → 插件”中分别开关翻译、进程管理和端口查询。输入**关键词和空格**才进入插件，单独输入 `fy` 仍按普通关键词搜索。
-
-**试用外部插件**　进入“插件 → 添加示例”，打开开关。输入 `gh Anzu` 搜索 GitHub，或输入 `hi 小明` 按 Enter 复制问候语。
-
-**安装第三方插件**　点“打开插件目录”，将含 `plugin.json` 的文件夹放入，点“刷新”并开启。外部插件支持网站搜索和文本复制。可下载[示例模板](https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Plugin-Templates-0.0.7.zip)或查看[配置说明](docs/anzu-plugins.md)。
+在“偏好设置 → 命令”中点关键词即可改名，按 Enter 保存。点击“预览命令效果”可以查看下拉结果，预览不会执行命令。
 
 <details>
-<summary>查看命令和插件设置界面</summary>
+<summary><strong>查看命令设置和插件示例</strong></summary>
 
-![常规设置与外观](docs/images/preferences.png)
+![七个命令的关键词与开关](docs/images/commands.png)
 
-![常用命令](docs/images/commands.png)
+进入“偏好设置 → 插件”，点击“添加示例”并启用。输入 `gh Anzu` 在 GitHub 搜索，或输入 `hi 小明` 复制问候语。
 
-![内置插件与外部插件设置](docs/images/plugin-list.png)
+![内置插件和外部插件](docs/images/plugin-list.png)
 
-![翻译设置](docs/images/translation-settings.png)
+[下载插件模板](https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Plugin-Templates-0.0.7.zip) · [安装和编写插件](docs/anzu-plugins.md)
 
 </details>
 
-- **快速翻译**　在“插件 → 快速翻译 → 设置”选择 DeepSeek、通义千问、Azure 或百度翻译，保存对应服务的密钥后点击“试译”。自动翻译仅将原文发送至选定服务，可单独关闭以改用 Enter 提交。详见[配置与隐私](docs/anzu-plugins.md#翻译与隐私)。
-- **进程管理** 按可执行文件路径分组。遇到同名应用时，按 Ctrl + K 核对 PID 和路径，或用 `kill 1234` 精确选择。默认请求正常关闭，强制结束需要确认，未保存的内容可能丢失。
-- **端口查询** 仅读取本机端口信息。关闭进程管理后，端口查询保留只读和复制功能。
+## 让 Anzu 用起来更顺手
 
-## 更新与个人数据
+按 **Ctrl + ,** 打开偏好设置。常规页可以改唤起键、设置登录时启动，或选择跟随系统、浅色和深色外观。Anzu 会参考使用频次和以往选择调整排序，你也可以清理记录。
 
-- **旧版首次升级**　使用 0.0.5 或更早版本时，请先从托盘退出 Anzu，运行 0.0.7 安装程序，沿用原目录，保留个人设置。
-- **从 0.0.6 升级**　可直接在应用内更新。若要同时去掉控制面板名称中的版本号和“（自签名）”后缀，请退出 Anzu 并用 0.0.7 安装包覆盖安装。版本号仍显示在版本列中。
-- **自动检查更新**　从 0.0.6 起，默认每天向 GitHub 查询一次正式版。按 `Ctrl + ,` 打开“偏好设置 → 关于”，可关闭自动检查或手动检查。托盘菜单也支持检查更新。
-- **立即更新**　发现新版后，点击“立即更新”才会下载签名更新包。Anzu 校验后请求 Windows 管理员授权，只替换有变化的应用和内置插件文件，完成后自动重启。无需另行下载安装程序。
-- **卸载与重装**　从托盘退出 Anzu，再通过控制面板卸载。安装向导支持重用空目录。如果发现能识别的旧程序文件，向导会询问是否先备份。包含其他文件或目录链接时，请先检查目录或另选安装位置。
+<details>
+<summary><strong>查看常规设置和常用快捷键</strong></summary>
+
+![常规设置](docs/images/preferences.png)
+
+| 按键 | 在搜索框中的作用 |
+| --- | --- |
+| ↑ / ↓、Enter | 选择并执行当前结果 |
+| Alt + 1 到 6 | 直接执行当前可见的第 1 至 6 项 |
+| Ctrl + K | 打开操作菜单，例如定位、复制路径或设为首选 |
+| Ctrl + Enter | 打开文件所在位置 |
+| Shift + Enter 或 Ctrl + Shift + C | 复制路径，在进程列表中复制 PID |
+| Alt + ← | 从目录或操作菜单返回上一级 |
+| Esc | 清空输入、返回或收起搜索框 |
+| Ctrl + ,、F1 | 打开偏好设置、查看快捷键提示 |
+
+目前可自定义全局唤起组合键。表中的框内快捷键固定。
+
+</details>
+
+<details>
+<summary><strong>更新、卸载和个人数据</strong></summary>
+
+- **查看版本**　打开“偏好设置 → 关于”。从 0.0.6 起，默认每天检查一次正式版，可关闭或手动检查。点击“立即更新”才会下载签名更新包，校验后按 Windows 提示授权，完成后自动重启。
+- **从旧版升级**　使用 0.0.5 或更早的版本，包括 `1.0.0-preview.*`，请从托盘退出 Anzu 并运行新版安装包，沿用原目录。0.0.6 可直接在应用内更新，若想一并去掉控制面板名称里的“（自签名）”后缀，请用新版安装包覆盖安装。
+- **卸载**　从托盘退出 Anzu，再通过控制面板卸载。设置、使用记录和外部插件保留在 `%LOCALAPPDATA%\Anzu`。如需清除记录或翻译密钥，请先在“常规”中清理记录，并在“快速翻译”的设置中逐个选择服务、移除密钥。
 
 ![版本与更新](docs/images/about.png)
 
-**从预览版升级**　Anzu 从首个正式版 `0.0.1` 起重新编号。此前的 `1.0.0-preview.*` 属于早期预览系列。请以 [GitHub 最新正式版](https://github.com/fumanix/Anzu/releases/latest) 为准。
+[查看完整安装与重装说明](packaging/README.md)
 
-设置、使用频次和首选项保存在 `%LOCALAPPDATA%\Anzu`。卸载会保留个人配置。如需清除记录或翻译密钥，请在卸载前分别使用“常规 → 清理记录”和“插件 → 快速翻译 → 设置 → 选择对应服务 → 移除密钥”。
+</details>
 
-## 从源码构建
+<details>
+<summary><strong>开发者指南与源码构建</strong></summary>
 
 在 Windows x64 上安装 .NET 10 SDK，在仓库根目录运行以下 PowerShell 命令。
 
@@ -121,6 +159,8 @@ dotnet test tests/Anzu.Core.Tests -c Release --no-build
 | [测试](tests) · [打包脚本](packaging) | 核心测试、WPF 界面检查、安装器和开发签名 |
 
 内置插件位于安装目录下的 `plugins`，随应用升级。外部插件位于 `%LOCALAPPDATA%\Anzu\plugins`，按用户独立保存，覆盖升级保留。Anzu 仅读取外部插件的 JSON 配置，不执行第三方 DLL、EXE 或脚本。见[插件开发说明](docs/anzu-plugins.md)。
+
+</details>
 
 ## 致谢与第三方声明
 
