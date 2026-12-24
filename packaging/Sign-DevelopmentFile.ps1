@@ -9,13 +9,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $file = Get-Item -LiteralPath $Path -Force
 if ($file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw "Not a regular file: $Path" }
-$name = 'CN=Anzu Development Only'
+$name = 'CN=Ray Development Only'
 if (!$VerifyOnly) {
     $cert = Get-Item -LiteralPath "Cert:\CurrentUser\My\$Thumbprint"
     if (!$cert.HasPrivateKey -or $cert.Subject -ne $name -or $cert.Issuer -ne $name -or $cert.NotAfter -le (Get-Date)) {
-        throw 'A current Anzu development certificate is required.'
+        throw 'A current Ray development certificate is required.'
     }
-    $tool = "$PSScriptRoot\..\src\Anzu.App\bin\tools\sign\signtool.exe"
+    $tool = "$PSScriptRoot\..\src\Ray.App\bin\tools\sign\signtool.exe"
     if (!(Test-Path -LiteralPath $tool)) { $tool = (Get-Command signtool.exe -CommandType Application).Source }
     $sdk = Get-AuthenticodeSignature -LiteralPath $tool
     if ($sdk.Status -ne 'Valid' -or $sdk.SignerCertificate.Subject -notmatch '^CN=Microsoft Corporation,') {

@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/Flow-Launcher/Flow.Launcher",
+  "tag": "v2.1.4",
+  "commit": "9fe822b398ad9541a1a35fb1c688a006a27f2f9d",
+  "license": "MIT",
+  "files": {
+    "SingleInstance.cs": "Adapted from Flow.Launcher/Helper/SingleInstance.cs for per-user, per-session activation.",
+    "app.manifest": "Based on Flow.Launcher/app.manifest.",
+    "RayApplication.cs": "Ray WPF host using the single-instance interface."
+  }
+}

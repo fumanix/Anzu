@@ -16,12 +16,12 @@ if ($version -notmatch '^\d+\.\d+\.\d+$' -or $release.auditOnly -or $release.iss
     throw 'An audited stable release is required.'
 }
 $dir = (Resolve-Path -LiteralPath $OutputDir).Path
-$name = "Anzu-Update-$version-x64.zip"
+$name = "Ray-Update-$version-x64.zip"
 $path = Join-Path $dir $name
 if ((Test-Path -LiteralPath $path) -or (Test-Path -LiteralPath "$path.sha256")) { throw 'Update already exists.' }
 $cert = Get-Item -LiteralPath "Cert:\CurrentUser\My\$Thumbprint"
 $spki = [Convert]::ToBase64String($cert.PublicKey.ExportSubjectPublicKeyInfo())
-$verifier = Get-Content -Raw -LiteralPath "$PSScriptRoot\..\src\Anzu.App\UpdatePayload.cs"
+$verifier = Get-Content -Raw -LiteralPath "$PSScriptRoot\..\src\Ray.App\UpdatePayload.cs"
 if (!$verifier.Contains('private const string PublicKey = "' + $spki + '";')) {
     if ($SkipUntrustedKey) {
         Write-Warning 'Skipping update ZIP because this local development key is not trusted by the app.'
@@ -32,11 +32,11 @@ if (!$verifier.Contains('private const string PublicKey = "' + $spki + '";')) {
 
 $hashes = Get-Content -LiteralPath "$Stage\manifest.json" -Raw | ConvertFrom-Json -AsHashtable
 $files = [ordered]@{}
-$manifest = "Anzu-Update-x64 $version`n"
+$manifest = "Ray-Update-x64 $version`n"
 $total = 0
-foreach ($file in 'Anzu.exe','Anzu.dll','Anzu.Core.dll','Anzu.runtimeconfig.json',
-                  'Anzu.deps.json','Microsoft.Search.Interop.dll','AnzuTray.ico',
-                  'plugins/Anzu.Plugins.SystemTools.dll','plugins/Anzu.Plugins.Translation.dll') {
+foreach ($file in 'Ray.exe','Ray.dll','Ray.Core.dll','Ray.runtimeconfig.json',
+                  'Ray.deps.json','Microsoft.Search.Interop.dll','RayTray.ico',
+                  'plugins/Ray.Plugins.SystemTools.dll','plugins/Ray.Plugins.Translation.dll') {
     $relative = 'app\' + $file.Replace('/','\')
     $bytes = [IO.File]::ReadAllBytes("$Stage\$relative")
     $total += $bytes.Length

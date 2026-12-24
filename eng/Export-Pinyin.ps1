@@ -8,4 +8,4 @@ $rows = foreach ($code in (0x3400..0x4DBF + 0x4E00..0x9FFF)) {
     ($readings -join ',').ToUpperInvariant()
 }
 if ($rows.Count -ne 27584 -or $rows[0x5FAE-0x3440] -ne 'WEI') { throw 'Unexpected pinyin table' }
-[IO.File]::WriteAllLines((Join-Path $PSScriptRoot '..\src\Anzu.App\Sources\Pinyin.txt'),[string[]]$rows,[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllLines((Join-Path $PSScriptRoot '..\src\Ray.App\Sources\Pinyin.txt'),[string[]]$rows,[Text.UTF8Encoding]::new($false))

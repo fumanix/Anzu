@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ray.Core/Ray.Core.csproj" />
+    <Project Path="src/Ray.App/Ray.csproj" />
+    <Project Path="src/Ray.Plugins.SystemTools/Ray.Plugins.SystemTools.csproj" />
+    <Project Path="src/Ray.Plugins.Translation/Ray.Plugins.Translation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ray.Core.Tests/Ray.Core.Tests.csproj" />
+    <Project Path="tests/Ray.UI.Tests/Ray.UI.Tests.csproj" />
+  </Folder>
+</Solution>

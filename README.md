@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="assets/brand/png/anzu-128.png" width="80" alt="Anzu">
+  <img src="assets/brand/png/ray-128.png" width="80" alt="Ray">
 </p>
 
-<h1 align="center">Anzu</h1>
+<h1 align="center">Ray</h1>
 
 <p align="center"><strong>按下 <kbd>Alt</kbd> + <kbd>Space</kbd>，输入名字，回车打开。</strong><br>
 一款 Windows 键盘启动器。打开应用、查找文件、计算和翻译，都在同一个搜索框里。</p>
 
 <p align="center">
-  <a href="https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Setup-0.0.7-x64.exe"><strong>下载 Windows x64 版 · 2.73 MiB</strong></a>
+  <a href="https://github.com/fumanix/Ray/releases/download/v0.0.8/Ray-Setup-0.0.8-x64.exe"><strong>下载 Windows x64 版 · 2.73 MiB</strong></a>
   · <a href="#安装与第一次搜索">安装指南</a>
-  · <a href="https://github.com/fumanix/Anzu/releases/latest">版本记录</a>
+  · <a href="https://github.com/fumanix/Ray/releases/latest">版本记录</a>
 </p>
 
 <p align="center">
@@ -24,13 +24,15 @@
 
 ## 安装与第一次搜索
 
-1. **[下载 Anzu 0.0.7 安装包](https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Setup-0.0.7-x64.exe)**。适用于 Windows x64。请选以 `.exe` 结尾的文件，更新包和源码 ZIP 无需下载。
-2. **运行安装向导**。按提示授权，沿用默认目录 `C:\Program Files\Anzu`，也可以点“浏览”改位置。安装包不含 x64 .NET 10 桌面运行时，缺少时向导会提示从微软下载。
-3. **从开始菜单打开 Anzu**。按 <kbd>Alt</kbd> + <kbd>Space</kbd>，输入 `记事本`，按 <kbd>Enter</kbd> 打开。下次在其他窗口里也能用同一组按键唤起搜索。
+**原 Anzu 用户**　请先退出并卸载旧程序，保留本地配置，再安装 Ray。旧版更新器无法完成本次改名升级。首次启动 Ray 时可选择将旧数据目录重命名为 `%LOCALAPPDATA%\Ray`，选择“否”则保留旧目录并使用全新配置。
 
-> 当前版本使用带时间戳的开发自签名证书，Windows 可能显示“未知发布者”。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Setup-0.0.7-x64.exe.sha256)。无需导入证书。
+1. **[下载 Ray 0.0.8 安装包](https://github.com/fumanix/Ray/releases/download/v0.0.8/Ray-Setup-0.0.8-x64.exe)**。适用于 Windows x64。请选以 `.exe` 结尾的文件，更新包和源码 ZIP 无需下载。
+2. **运行安装向导**。按提示授权，沿用默认目录 `C:\Program Files\Ray`，也可以点“浏览”改位置。安装包不含 x64 .NET 10 桌面运行时，缺少时向导会提示从微软下载。
+3. **从开始菜单打开 Ray**。按 <kbd>Alt</kbd> + <kbd>Space</kbd>，输入 `记事本`，按 <kbd>Enter</kbd> 打开。下次在其他窗口里也能用同一组按键唤起搜索。
 
-**快捷键已被占用？** 从系统托盘打开“偏好设置 → 常规”，点击“唤起快捷键”录制其他组合键，或选“仅从托盘唤起”。使用默认组合键时，Anzu 会接管 Windows 的 Alt + Space 窗口菜单快捷键。
+> 当前版本使用带时间戳的开发自签名证书，Windows 可能显示“未知发布者”。请从本仓库下载并核对 [SHA-256 校验值](https://github.com/fumanix/Ray/releases/download/v0.0.8/Ray-Setup-0.0.8-x64.exe.sha256)。无需导入证书。
+
+**快捷键已被占用？** 从系统托盘打开“偏好设置 → 常规”，点击“唤起快捷键”录制其他组合键，或选“仅从托盘唤起”。使用默认组合键时，Ray 会接管 Windows 的 Alt + Space 窗口菜单快捷键。
 
 ## 还记得文件名，忘了存在哪？
 
@@ -47,7 +49,7 @@
 - **找同一目录里的其他资料**　按 Ctrl + Enter 打开所在位置。
 - **复制路径备用**　按 Shift + Enter 复制完整路径。
 
-Anzu 可以独立使用，无需安装 Listary 或 Everything。默认搜索范围由 Windows Search 索引决定。找不到文件时，打开“偏好设置 → 搜索 → 检查索引范围”。如果你已启动 Everything，可以在这里开启“优先使用 Everything”。知道目录时，也可以直接输入 `D:\` 浏览。
+Ray 可以独立使用，无需安装 Listary 或 Everything。默认搜索范围由 Windows Search 索引决定。找不到文件时，打开“偏好设置 → 搜索 → 检查索引范围”。如果你已启动 Everything，可以在这里开启“优先使用 Everything”。知道目录时，也可以直接输入 `D:\` 浏览。
 
 ## 算完就复制，回到原来的窗口
 
@@ -71,7 +73,7 @@ Anzu 可以独立使用，无需安装 Listary 或 Everything。默认搜索范�
   </picture>
 </p>
 
-**首次使用需配置翻译服务。** 在“偏好设置 → 插件 → 快速翻译 → 设置”选择 DeepSeek、通义千问、Azure 或百度翻译，保存自己的凭据后点击“试译”。开启自动翻译时，停顿 0.5 秒后会把原文发给所选服务，可能产生费用。关闭后按 Enter 才会发送。[查看配置与隐私说明](docs/anzu-plugins.md#翻译与隐私)
+**首次使用需配置翻译服务。** 在“偏好设置 → 插件 → 快速翻译 → 设置”选择 DeepSeek、通义千问、Azure 或百度翻译，保存自己的凭据后点击“试译”。开启自动翻译时，停顿 0.5 秒后会把原文发给所选服务，可能产生费用。关闭后按 Enter 才会发送。[查看配置与隐私说明](docs/ray-plugins.md#翻译与隐私)
 
 *文中的文件、路径和译文用于演示，实际结果取决于本机内容和所选服务。*
 
@@ -92,17 +94,17 @@ Anzu 可以独立使用，无需安装 Listary 或 Everything。默认搜索范�
 
 ![七个命令的关键词与开关](docs/images/commands.png)
 
-进入“偏好设置 → 插件”，点击“添加示例”并启用。输入 `gh Anzu` 在 GitHub 搜索，或输入 `hi 小明` 复制问候语。
+进入“偏好设置 → 插件”，点击“添加示例”并启用。输入 `gh Ray` 在 GitHub 搜索，或输入 `hi 小明` 复制问候语。
 
 ![内置插件和外部插件](docs/images/plugin-list.png)
 
-[下载插件模板](https://github.com/fumanix/Anzu/releases/download/v0.0.7/Anzu-Plugin-Templates-0.0.7.zip) · [安装和编写插件](docs/anzu-plugins.md)
+[下载插件模板](https://github.com/fumanix/Ray/releases/download/v0.0.8/Ray-Plugin-Templates-0.0.8.zip) · [安装和编写插件](docs/ray-plugins.md)
 
 </details>
 
-## 让 Anzu 用起来更顺手
+## 让 Ray 用起来更顺手
 
-按 **Ctrl + ,** 打开偏好设置。常规页可以改唤起键、设置登录时启动，或选择跟随系统、浅色和深色外观。Anzu 会参考使用频次和以往选择调整排序，你也可以清理记录。
+按 **Ctrl + ,** 打开偏好设置。常规页可以改唤起键、设置登录时启动，或选择跟随系统、浅色和深色外观。Ray 会参考使用频次和以往选择调整排序，你也可以清理记录。
 
 <details>
 <summary><strong>查看常规设置和常用快捷键</strong></summary>
@@ -127,9 +129,9 @@ Anzu 可以独立使用，无需安装 Listary 或 Everything。默认搜索范�
 <details>
 <summary><strong>更新、卸载和个人数据</strong></summary>
 
-- **查看版本**　打开“偏好设置 → 关于”。从 0.0.6 起，默认每天检查一次正式版，可关闭或手动检查。点击“立即更新”才会下载签名更新包，校验后按 Windows 提示授权，完成后自动重启。
-- **从旧版升级**　使用 0.0.5 或更早的版本，包括 `1.0.0-preview.*`，请从托盘退出 Anzu 并运行新版安装包，沿用原目录。0.0.6 可直接在应用内更新，若想一并去掉控制面板名称里的“（自签名）”后缀，请用新版安装包覆盖安装。
-- **卸载**　从托盘退出 Anzu，再通过控制面板卸载。设置、使用记录和外部插件保留在 `%LOCALAPPDATA%\Anzu`。如需清除记录或翻译密钥，请先在“常规”中清理记录，并在“快速翻译”的设置中逐个选择服务、移除密钥。
+- **查看版本**　打开“偏好设置 → 关于”。默认每天检查一次正式版，可关闭或手动检查。点击“立即更新”才会下载签名更新包，校验后按 Windows 提示授权，完成后自动重启。
+- **从旧版升级**　跨名称升级请使用 Ray 安装包。首次启动时可迁移旧版设置、记录、翻译凭据和外部插件。已有 Ray 数据时不会合并或覆盖。开机自启请在“常规”中重新开启。
+- **卸载**　从托盘退出 Ray，再通过控制面板卸载。设置、使用记录和外部插件保留在 `%LOCALAPPDATA%\Ray`。如需清除记录或翻译密钥，请先在“常规”中清理记录，并在“快速翻译”的设置中逐个选择服务、移除密钥。
 
 ![版本与更新](docs/images/about.png)
 
@@ -143,25 +145,25 @@ Anzu 可以独立使用，无需安装 Listary 或 Everything。默认搜索范�
 在 Windows x64 上安装 .NET 10 SDK，在仓库根目录运行以下 PowerShell 命令。
 
 ```powershell
-dotnet restore Anzu.slnx -m:1
-dotnet build Anzu.slnx -c Release --no-restore -m:1
-dotnet test tests/Anzu.Core.Tests -c Release --no-build
-.\Start-Anzu.cmd
+dotnet restore Ray.slnx -m:1
+dotnet build Ray.slnx -c Release --no-restore -m:1
+dotnet test tests/Ray.Core.Tests -c Release --no-build
+.\Start-Ray.cmd
 ```
 
 应用使用 C# 和 WPF。六个项目及必要的上游文件已包含在仓库中，无需克隆完整的上游项目。
 
 | 位置 | 内容 |
 | --- | --- |
-| [桌面应用](src/Anzu.App) | 搜索框、结果列表、热键、应用目录和文件搜索 |
-| [核心库](src/Anzu.Core) | 查询状态、计算器、插件注册和动作约束 |
-| [翻译插件](src/Anzu.Plugins.Translation) · [本机工具](src/Anzu.Plugins.SystemTools) | 翻译服务、进程管理和端口查询 |
+| [桌面应用](src/Ray.App) | 搜索框、结果列表、热键、应用目录和文件搜索 |
+| [核心库](src/Ray.Core) | 查询状态、计算器、插件注册和动作约束 |
+| [翻译插件](src/Ray.Plugins.Translation) · [本机工具](src/Ray.Plugins.SystemTools) | 翻译服务、进程管理和端口查询 |
 | [测试](tests) · [打包脚本](packaging) | 核心测试、WPF 界面检查、安装器和开发签名 |
 
-内置插件位于安装目录下的 `plugins`，随应用升级。外部插件位于 `%LOCALAPPDATA%\Anzu\plugins`，按用户独立保存，覆盖升级保留。Anzu 仅读取外部插件的 JSON 配置，不执行第三方 DLL、EXE 或脚本。见[插件开发说明](docs/anzu-plugins.md)。
+内置插件位于安装目录下的 `plugins`，随应用升级。外部插件位于 `%LOCALAPPDATA%\Ray\plugins`，按用户独立保存，覆盖升级保留。Ray 仅读取外部插件的 JSON 配置，不执行第三方 DLL、EXE 或脚本。见[插件开发说明](docs/ray-plugins.md)。
 
 </details>
 
 ## 致谢与第三方声明
 
-Anzu 使用了 [Flow Launcher 与 Wox 的 MIT 许可代码](vendor/Flow.Launcher/LICENSE)，包括改造后的单实例逻辑。具体来源见[版本记录](vendor/Flow.Launcher/source.json)。拼音数据来自 ToolGood.Words.Pinyin，Windows Search 接口使用 tlbimp-Microsoft.Search.Interop。详见[第三方声明](notices/THIRD-PARTY.md)及[许可文件](notices/licenses)。
+感谢为单实例启动、拼音检索与 Windows Search 集成提供支持的开源项目。详见[第三方声明](notices/THIRD-PARTY.md)、[单实例组件许可](src/Ray.App/Internal/Hosting/LICENSE)及[依赖许可](notices/licenses)。

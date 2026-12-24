@@ -3,13 +3,13 @@
   "renderer": "chrome.exe",
   "sources": {
     "iconSvg": {
-      "path": "assets/brand/anzu-icon.svg",
-      "sha256": "90eb09df07145936b3a9856083cb07f01c99a63c567b82039f87baa80d1db108"
+      "path": "assets/brand/ray-icon.svg",
+      "sha256": "7eacb33227c505764d211348a488f05127e4604c51021716a60a68dc8a59c635"
     }
   },
   "outputs": {
     "mainIco": {
-      "path": "assets/brand/Anzu.ico",
+      "path": "assets/brand/Ray.ico",
       "sha256": "ead361b63ae430ed16d775c8a45ef2bbb1ae1a3ae8649860c3d71bd56b170279",
       "bytes": 95650,
       "frames": [
@@ -86,7 +86,7 @@
       ]
     },
     "trayIco": {
-      "path": "assets/brand/AnzuTray.ico",
+      "path": "assets/brand/RayTray.ico",
       "sha256": "f59eb7c9791b846da46d9a8cf01898671933b20ce82ec2a3c2de8c6b37ae3a7d",
       "bytes": 9622,
       "frames": [
@@ -124,7 +124,7 @@
   "pngs": [
     {
       "size": 16,
-      "path": "assets/brand/png/anzu-16.png",
+      "path": "assets/brand/png/ray-16.png",
       "source": "tray",
       "bytes": 708,
       "sha256": "bfe9007131cee2f4eb09172b84ad05de50785ddbb654e76dea0cbe75c88f0203",
@@ -138,7 +138,7 @@
     },
     {
       "size": 20,
-      "path": "assets/brand/png/anzu-20.png",
+      "path": "assets/brand/png/ray-20.png",
       "source": "tray",
       "bytes": 995,
       "sha256": "ed04d75ba1ce2587d13e9f7bb864406c7a2df117b3f0a48e6ad4a3d60acb1ef5",
@@ -152,7 +152,7 @@
     },
     {
       "size": 24,
-      "path": "assets/brand/png/anzu-24.png",
+      "path": "assets/brand/png/ray-24.png",
       "source": "tray",
       "bytes": 1256,
       "sha256": "ec73835565c205b656e373155a9c4ba4b6fb691e5e1e0e5e4816d5e39315d4cd",
@@ -166,7 +166,7 @@
     },
     {
       "size": 32,
-      "path": "assets/brand/png/anzu-32.png",
+      "path": "assets/brand/png/ray-32.png",
       "source": "tray",
       "bytes": 1932,
       "sha256": "fa2501cf55c4c77909dc5ac646594df21e4d175b2f2ec9b368ec7719bb2105e1",
@@ -180,7 +180,7 @@
     },
     {
       "size": 40,
-      "path": "assets/brand/png/anzu-40.png",
+      "path": "assets/brand/png/ray-40.png",
       "source": "icon",
       "bytes": 2748,
       "sha256": "4f27571177cb29785fdeb62f1be0fb32ac56a1a346a4ce6da16baba942e54314",
@@ -194,7 +194,7 @@
     },
     {
       "size": 48,
-      "path": "assets/brand/png/anzu-48.png",
+      "path": "assets/brand/png/ray-48.png",
       "source": "icon",
       "bytes": 3645,
       "sha256": "024b9d5ae83d0e5def92b0ad2d6dd0a89848f6c7f28dc0359a91e73a61464b05",
@@ -208,7 +208,7 @@
     },
     {
       "size": 64,
-      "path": "assets/brand/png/anzu-64.png",
+      "path": "assets/brand/png/ray-64.png",
       "source": "icon",
       "bytes": 5665,
       "sha256": "c9501ddd36924c1b22bfb6639974e627ca50a25151fe72dfe233f0a260a1e663",
@@ -222,7 +222,7 @@
     },
     {
       "size": 96,
-      "path": "assets/brand/png/anzu-96.png",
+      "path": "assets/brand/png/ray-96.png",
       "source": "icon",
       "bytes": 10572,
       "sha256": "0232a034ed1c7b642b455cbf1d67a48847caa481e703ebaf57e244710b8565e5",
@@ -236,7 +236,7 @@
     },
     {
       "size": 128,
-      "path": "assets/brand/png/anzu-128.png",
+      "path": "assets/brand/png/ray-128.png",
       "source": "icon",
       "bytes": 16358,
       "sha256": "04a8907ad4e3a5d9f5ad3249fdb1dd55f2213a9eacd2dceae4e29f26d7309046",
@@ -250,7 +250,7 @@
     },
     {
       "size": 256,
-      "path": "assets/brand/png/anzu-256.png",
+      "path": "assets/brand/png/ray-256.png",
       "source": "icon",
       "bytes": 46944,
       "sha256": "65ed7dd01a30e8d6fe5ac1ced78c0276e7d8ddf0c589c334369a72df9dfa84c2",

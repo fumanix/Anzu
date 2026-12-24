@@ -11,31 +11,31 @@ $repo = Split-Path $PSScriptRoot
 $source = (Get-Item -LiteralPath $PublishDir).FullName
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
 if (($destination + '\').StartsWith($source.TrimEnd('\') + '\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Output must be outside publish directory.' }
-$label = "Anzu-$Version-win-x64"
+$label = "Ray-$Version-win-x64"
 if ($AuditOnly) { $label += '-AUDIT-ONLY' }
 $stage = Join-Path $destination $label
 $zip = "$stage.zip"
 if ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $zip)) { throw 'Select a fresh output directory or version.' }
-foreach ($name in 'Anzu.exe','Anzu.dll','Anzu.deps.json','Anzu.runtimeconfig.json') {
+foreach ($name in 'Ray.exe','Ray.dll','Ray.deps.json','Ray.runtimeconfig.json') {
     if (!(Test-Path -LiteralPath "$source\$name" -PathType Leaf)) { throw "Missing $name" }
 }
-$exe = [IO.File]::ReadAllBytes("$source\Anzu.exe")
+$exe = [IO.File]::ReadAllBytes("$source\Ray.exe")
 if ([BitConverter]::ToUInt16($exe, [BitConverter]::ToInt32($exe,60)+4) -ne 0x8664) { throw 'Requires x64 apphost.' }
-$runtime = Get-Content -Raw -LiteralPath "$source\Anzu.runtimeconfig.json" | ConvertFrom-Json
+$runtime = Get-Content -Raw -LiteralPath "$source\Ray.runtimeconfig.json" | ConvertFrom-Json
 if (!($runtime.runtimeOptions.frameworks | Where-Object { $_.name -eq 'Microsoft.WindowsDesktop.App' -and $_.version -like '10.0.*' })) { throw 'Requires framework-dependent .NET 10 desktop publish.' }
-$assets = Get-Content -Raw -LiteralPath "$repo\src\Anzu.App\obj\project.assets.json" | ConvertFrom-Json -AsHashtable
-$deps = Get-Content -Raw -LiteralPath "$source\Anzu.deps.json" | ConvertFrom-Json -AsHashtable
-if (!$deps.libraries.Contains("Anzu/$Version")) { throw 'Version mismatch in Anzu.deps.json' }
-$flow = Get-Content -Raw -LiteralPath "$repo\vendor\Flow.Launcher\source.json" | ConvertFrom-Json
+$assets = Get-Content -Raw -LiteralPath "$repo\src\Ray.App\obj\project.assets.json" | ConvertFrom-Json -AsHashtable
+$deps = Get-Content -Raw -LiteralPath "$source\Ray.deps.json" | ConvertFrom-Json -AsHashtable
+if (!$deps.libraries.Contains("Ray/$Version")) { throw 'Version mismatch in Ray.deps.json' }
+$flow = Get-Content -Raw -LiteralPath "$repo\src\Ray.App\Internal\Hosting\source.json" | ConvertFrom-Json
 $notices = "$stage\notices"
 New-Item -ItemType Directory -Path "$stage\app\plugins",$notices -Force | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot\README.md" -Destination $stage
-Copy-Item -LiteralPath "$repo\vendor\Flow.Launcher\LICENSE" -Destination "$notices\Flow.Launcher-LICENSE.txt"
+Copy-Item -LiteralPath "$repo\src\Ray.App\Internal\Hosting\LICENSE" -Destination "$notices\Hosting-LICENSE.txt"
 Copy-Item -LiteralPath "$repo\notices\THIRD-PARTY.md" -Destination $notices
 # Only runtime files that belong to the desktop application enter the package.
-$plugins = @('Anzu.Plugins.SystemTools.dll','Anzu.Plugins.Translation.dll')
-$appFiles = @('Anzu.exe','Anzu.dll','Anzu.Core.dll','Anzu.runtimeconfig.json',
-              'Anzu.deps.json','Microsoft.Search.Interop.dll','AnzuTray.ico')
+$plugins = @('Ray.Plugins.SystemTools.dll','Ray.Plugins.Translation.dll')
+$appFiles = @('Ray.exe','Ray.dll','Ray.Core.dll','Ray.runtimeconfig.json',
+              'Ray.deps.json','Microsoft.Search.Interop.dll','RayTray.ico')
 foreach ($name in $appFiles + $plugins) {
     $inputFile = Get-Item -LiteralPath "$source\$name"
     if ($inputFile.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Link: $name" }
@@ -89,8 +89,8 @@ $components = foreach ($key in $deps.libraries.Keys | Sort-Object) {
     } elseif ($name -like 'Flow.Launcher*') {
         $component.licenses = @(@{license=@{id='MIT'}})
         $component.properties = @(@{name='upstream:commit';value=$flow.commit})
-    } elseif ($name -eq 'Anzu') { continue }
-    elseif ($name -notin 'Anzu.Core','Anzu.Plugins.SystemTools','Anzu.Plugins.Translation') { $missing.Add("$key : unknown component") }
+    } elseif ($name -eq 'Ray') { continue }
+    elseif ($name -notin 'Ray.Core','Ray.Plugins.SystemTools','Ray.Plugins.Translation') { $missing.Add("$key : unknown component") }
     $component
 }
 # The app embeds a reduced table generated from ToolGood instead of its runtime assembly.
@@ -102,7 +102,7 @@ foreach ($font in Get-ChildItem -LiteralPath "$stage\app" -Recurse -File -Includ
 }
 [ordered]@{
     bomFormat='CycloneDX';specVersion='1.5';version=1
-    metadata=@{component=@{type='application';name='Anzu';version=$Version}}
+    metadata=@{component=@{type='application';name='Ray';version=$Version}}
     components=@($components)
 } | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$notices\sbom-$Version.cdx.json" -Encoding utf8
 [ordered]@{version=$Version;upstream=$flow.tag;commit=$flow.commit;auditOnly=[bool]$AuditOnly;issues=$missing.ToArray()} |

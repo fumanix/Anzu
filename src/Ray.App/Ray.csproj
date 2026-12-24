@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>Ray</AssemblyName>
+    <RootNamespace>Ray.App</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <AppHostDotNetSearch>Global</AppHostDotNetSearch>
+
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>..\..\assets\brand\Ray.ico</ApplicationIcon>
+    <ApplicationManifest>Internal\Hosting\app.manifest</ApplicationManifest>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <Product>Ray</Product>
+    <AssemblyTitle>Ray</AssemblyTitle>
+    <Company>Ray</Company>
+    <Description>Ray - Fast Keyboard Launcher for Windows</Description>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\plugins\github\plugin.json" LogicalName="github.plugin.json" />
+    <EmbeddedResource Include="..\..\plugins\greeting\plugin.json" LogicalName="greeting.plugin.json" />
+    <Resource Include="..\..\assets\brand\png\*.png" Link="Brand\%(Filename)%(Extension)" />
+    <Content Include="..\..\assets\brand\RayTray.ico" Link="RayTray.ico" TargetPath="RayTray.ico" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="TlbImp-Microsoft.Search.Interop" Version="1.0.0" />
+    <EmbeddedResource Include="Sources\Pinyin.txt" LogicalName="Pinyin.txt" />
+    <InternalsVisibleTo Include="TestHost.Ray.UI" />
+    <ProjectReference Include="..\Ray.Plugins.Translation\Ray.Plugins.Translation.csproj" />
+    <ProjectReference Include="..\Ray.Plugins.SystemTools\Ray.Plugins.SystemTools.csproj" />
+    <ProjectReference Include="..\Ray.Core\Ray.Core.csproj" />
+  </ItemGroup>
+
+</Project>

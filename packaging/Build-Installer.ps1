@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$Stage,
       [ValidatePattern('^[A-Fa-f0-9]{40}$')][string]$DevelopmentThumbprint,
       [string]$OutputDir = (Join-Path $PSScriptRoot 'dist'),
-      [string]$Compiler = "$PSScriptRoot\..\src\Anzu.App\bin\tools\inno\ISCC.exe")
+      [string]$Compiler = "$PSScriptRoot\..\src\Ray.App\bin\tools\inno\ISCC.exe")
 $ErrorActionPreference = 'Stop'
 $root = Get-Item -LiteralPath $Stage
 if (!$root.PSIsContainer) { throw 'Stage must be a directory' }
@@ -17,11 +17,11 @@ if ($release.auditOnly -ne $false -or $release.issues.Count) { throw 'Unverified
 $version = $release.version
 if ($version -notmatch '^\d+\.\d+\.\d+(-preview\.\d+)?$') { throw 'Unexpected version' }
 $manifest = Get-Content -Raw -LiteralPath "$folder\manifest.json" | ConvertFrom-Json -AsHashtable
-$signedFiles = @('app\Anzu.exe','app\Anzu.dll','app\Anzu.Core.dll',
-    'app\plugins\Anzu.Plugins.SystemTools.dll','app\plugins\Anzu.Plugins.Translation.dll')
-$required = $signedFiles + @('README.md','release.json','app\Anzu.deps.json','app\Anzu.runtimeconfig.json',
-    'app\AnzuTray.ico','app\Microsoft.Search.Interop.dll','notices\THIRD-PARTY.md',
-    'notices\Flow.Launcher-LICENSE.txt',"notices\sbom-$version.cdx.json",
+$signedFiles = @('app\Ray.exe','app\Ray.dll','app\Ray.Core.dll',
+    'app\plugins\Ray.Plugins.SystemTools.dll','app\plugins\Ray.Plugins.Translation.dll')
+$required = $signedFiles + @('README.md','release.json','app\Ray.deps.json','app\Ray.runtimeconfig.json',
+    'app\RayTray.ico','app\Microsoft.Search.Interop.dll','notices\THIRD-PARTY.md',
+    'notices\Hosting-LICENSE.txt',"notices\sbom-$version.cdx.json",
     'notices\tlbimp-Microsoft.Search.Interop\1.0.0\LICENSE.txt','notices\ToolGood.Words.Pinyin\3.1.0.3\LICENSE')
 foreach ($name in $required) {
     if (!$manifest.Contains($name)) { throw "Missing $name" }
@@ -38,7 +38,7 @@ foreach ($entry in Get-ChildItem -LiteralPath $folder -Recurse -Force) {
 if ($manifest.Count) { throw 'Manifest contains missing files' }
 $compilerPath = (Get-Item -LiteralPath $Compiler).FullName
 $out = (New-Item -ItemType Directory -Force -Path $OutputDir).FullName
-$base = "Anzu-Setup-$version-x64"
+$base = "Ray-Setup-$version-x64"
 $signOptions = @()
 $signScript = Join-Path $PSScriptRoot 'Sign-DevelopmentFile.ps1'
 if ($DevelopmentThumbprint) {
@@ -49,12 +49,12 @@ if ($DevelopmentThumbprint) {
     # Inno calls the same checked signing step for Setup, temporary copies and Uninstall.
     $command = '$q{0}$q -NoProfile -NonInteractive -File $q{1}$q -Thumbprint {2} -Path $f' -f
         "$PSHOME\pwsh.exe".Replace('$','$$'), $signScript.Replace('$','$$'), $DevelopmentThumbprint
-    $signOptions = @('--define=DevelopmentSigning=1',"--signtool=AnzuDev=$command")
-} elseif ((Get-AuthenticodeSignature -LiteralPath "$folder\app\Anzu.exe").SignerCertificate.Subject -eq 'CN=Anzu Development Only') {
+    $signOptions = @('--define=DevelopmentSigning=1',"--signtool=RayDev=$command")
+} elseif ((Get-AuthenticodeSignature -LiteralPath "$folder\app\Ray.exe").SignerCertificate.Subject -eq 'CN=Ray Development Only') {
     throw 'A development stage must use -DevelopmentThumbprint.'
 }
 $fileVersion = $version.Split('-')[0]
-& $compilerPath --quiet --no-ide-signtools @signOptions "--output-dir=$out" "--output-filename=$base" "--define=Stage=$folder" "--define=AppVer=$version" "--define=FileVer=$fileVersion" "$PSScriptRoot\Anzu.iss"
+& $compilerPath --quiet --no-ide-signtools @signOptions "--output-dir=$out" "--output-filename=$base" "--define=Stage=$folder" "--define=AppVer=$version" "--define=FileVer=$fileVersion" "$PSScriptRoot\Ray.iss"
 if ($LASTEXITCODE) { throw 'Installer compilation failed' }
 $exe = "$out\$base.exe"
 if ($DevelopmentThumbprint) {

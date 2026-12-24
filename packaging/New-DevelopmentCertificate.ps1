@@ -1,7 +1,7 @@
 #requires -Version 7.2
 # Create only on explicit request. Never add test certificates to Root or TrustedPublisher.
 $ErrorActionPreference = 'Stop'
-$name = 'CN=Anzu Development Only'
+$name = 'CN=Ray Development Only'
 $existing = @(Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Where-Object {
     $_.Subject -eq $name -and $_.Issuer -eq $name -and $_.HasPrivateKey -and $_.NotAfter -gt (Get-Date)
 })

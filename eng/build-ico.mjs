@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * Anzu Multi-Frame Windows ICO & DPI PNG Builder (Zero npm dependencies)
+ * Ray Multi-Frame Windows ICO & DPI PNG Builder (Zero npm dependencies)
  *
  * Source of truth:
- *   - assets/brand/anzu-icon.svg -> all sizes, including the tray.
+ *   - assets/brand/ray-icon.svg -> all sizes, including the tray.
  *   - DIB32 for 16..32px, PNG for larger frames.
  *
  * Outputs:
- *   - assets/brand/Anzu.ico      (10 frames: 16..256)
- *   - assets/brand/AnzuTray.ico  (4 frames: 16, 20, 24, 32)
- *   - assets/brand/png/anzu-{size}.png
+ *   - assets/brand/Ray.ico      (10 frames: 16..256)
+ *   - assets/brand/RayTray.ico  (4 frames: 16, 20, 24, 32)
+ *   - assets/brand/png/ray-{size}.png
  *   - assets/brand/icon-manifest.json
  *
  * Usage:
@@ -32,9 +32,9 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const BRAND_DIR = path.join(REPO_ROOT, 'assets', 'brand');
 const PNG_DIR = path.join(BRAND_DIR, 'png');
-const ICON_SVG_PATH = path.join(BRAND_DIR, 'anzu-icon.svg');
-const MAIN_ICO_PATH = path.join(BRAND_DIR, 'Anzu.ico');
-const TRAY_ICO_PATH = path.join(BRAND_DIR, 'AnzuTray.ico');
+const ICON_SVG_PATH = path.join(BRAND_DIR, 'ray-icon.svg');
+const MAIN_ICO_PATH = path.join(BRAND_DIR, 'Ray.ico');
+const TRAY_ICO_PATH = path.join(BRAND_DIR, 'RayTray.ico');
 const MANIFEST_PATH = path.join(BRAND_DIR, 'icon-manifest.json');
 
 const TRAY_SIZES = [16, 20, 24, 32];
@@ -51,7 +51,7 @@ function sha256(buf) {
 }
 
 function findChromium() {
-  const envPath = process.env.ANZU_CHROMIUM || process.env.CHROME_PATH;
+  const envPath = process.env.RAY_CHROMIUM || process.env.CHROME_PATH;
   const candidates = [
     envPath,
     path.join(process.env.LOCALAPPDATA || '', 'ms-playwright', 'chromium-1228', 'chrome-win64', 'chrome.exe'),
@@ -74,7 +74,7 @@ function findChromium() {
   for (const c of candidates) {
     if (fs.existsSync(c)) return c;
   }
-  throw new Error('Chromium/Chrome/Edge not found. Set ANZU_CHROMIUM env var.');
+  throw new Error('Chromium/Chrome/Edge not found. Set RAY_CHROMIUM env var.');
 }
 
 function getFreePort() {
@@ -422,7 +422,7 @@ function verifyIcoFile(icoPath, expectedSizes) {
 async function rasterizeAllFrames(iconSvg) {
   const chromium = findChromium();
   const port = await getFreePort();
-  const tmpProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'anzu-ico-cdp-'));
+  const tmpProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'ray-ico-cdp-'));
 
   const child = spawn(chromium, [
     '--headless=new',
@@ -560,10 +560,10 @@ async function main() {
 
     // Write lossless RGBA PNGs
     for (const r of results) {
-      fs.writeFileSync(path.join(PNG_DIR, `anzu-${r.size}.png`), r.pngBuf);
+      fs.writeFileSync(path.join(PNG_DIR, `ray-${r.size}.png`), r.pngBuf);
     }
 
-    // Write full 10-frame Anzu.ico & 4-frame AnzuTray.ico
+    // Write full 10-frame Ray.ico & 4-frame RayTray.ico
     const mainIco = packIco(results);
     const trayIco = packIco(results.filter((r) => TRAY_SIZES.includes(r.size)));
     fs.writeFileSync(MAIN_ICO_PATH, mainIco.buffer);
@@ -573,17 +573,17 @@ async function main() {
       generator: 'eng/build-ico.mjs',
       renderer: path.basename(chromium),
       sources: {
-        iconSvg: { path: 'assets/brand/anzu-icon.svg', sha256: sha256(iconSvgBuf) },
+        iconSvg: { path: 'assets/brand/ray-icon.svg', sha256: sha256(iconSvgBuf) },
       },
       outputs: {
         mainIco: {
-          path: 'assets/brand/Anzu.ico',
+          path: 'assets/brand/Ray.ico',
           sha256: sha256(mainIco.buffer),
           bytes: mainIco.buffer.length,
           frames: mainIco.frames,
         },
         trayIco: {
-          path: 'assets/brand/AnzuTray.ico',
+          path: 'assets/brand/RayTray.ico',
           sha256: sha256(trayIco.buffer),
           bytes: trayIco.buffer.length,
           frames: trayIco.frames,
@@ -591,7 +591,7 @@ async function main() {
       },
       pngs: results.map((r) => ({
         size: r.size,
-        path: `assets/brand/png/anzu-${r.size}.png`,
+        path: `assets/brand/png/ray-${r.size}.png`,
         source: r.source,
         bytes: r.pngBuf.length,
         sha256: sha256(r.pngBuf),
